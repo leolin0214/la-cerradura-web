@@ -1,0 +1,88 @@
+:root {
+  --bg: #fff; --bg2: #f1f1f1; --ink: #666; --dim: #b0b0b0;
+  --wb: #dedede; --wf: #f2f2f2; --wx: #c2c2c2; --wi: #4a4a4a;
+  --bb: #4a4a4a; --bf: #333; --bx: #747474; --bi: #f2f2f2;
+  --t: .32s; --step: 70ms;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { font-family: "Lexend Deca", system-ui, sans-serif; font-weight: 300; color: var(--ink);
+  background: radial-gradient(ellipse at center, var(--bg) 45%, var(--bg2) 100%) fixed; transition: color .3s;
+  -webkit-tap-highlight-color: transparent; user-select: none; }
+.view { min-height: 100%; display: flex; flex-direction: column; animation: fade .35s ease both; }
+.view[hidden] { display: none; }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+.top { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; min-height: 64px; }
+.top .left, .top .right { display: flex; align-items: center; gap: 6px; }
+.brand { font-size: 22px; font-weight: 400; letter-spacing: .04em; padding-left: 6px; }
+#title { min-width: 44px; text-align: center; font-size: 18px; }
+.ib { width: 36px; height: 36px; padding: 8px; border: 0; border-radius: 50%; background: none; color: var(--ink); cursor: pointer;
+  transition: opacity .2s, background .2s; }
+.ib svg { width: 100%; height: 100%; display: block; }
+.ib:hover { background: rgba(128,128,128,.14); }
+.ib:disabled { opacity: .3; cursor: default; background: none; }
+
+#nav { width: min(880px, 100%); margin: 10px auto 40px; padding: 0 22px; }
+.chap { display: flex; align-items: center; gap: 16px; margin: 0 0 14px; }
+.cletter { width: 26px; font-size: 26px; font-weight: 400; text-align: center; }
+.lv { display: flex; gap: 10px; }
+.lv { flex-wrap: wrap; }
+.lv button { width: 44px; height: 44px; border-radius: 5px; border: 3px solid var(--wb); background: var(--wf); color: var(--wi);
+  font: inherit; font-size: 15px; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,.08); transition: transform .15s, background .3s, border-color .3s, color .3s; }
+.lv button:hover { transform: translateY(-2px); }
+.lv button.done { background: var(--bf); border-color: var(--bb); color: var(--bi); }
+/* solved in the fewest moves: a muted gradient, with a darker one of the same hues as the margin */
+.lv button.perfect { color: var(--bi); border-color: transparent;
+  background: linear-gradient(135deg, #43343b, #35374a 50%, #2e433f) padding-box, linear-gradient(135deg, #5a4a52, #4b4d62 50%, #445a55) border-box; }
+.cname { font-size: 13px; color: var(--dim); }
+@media (max-width: 560px) { .chap { flex-wrap: wrap; gap: 6px 12px; } .cname { order: -1; width: 100%; } .cletter { display: none; } }
+
+.stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 12px 40px; }
+#board { --cell: 96px; }
+.board { transition: opacity .2s ease, transform .2s ease; }
+.board.out { opacity: 0; transform: scale(.96); }
+.grid.enter .cell { animation: tilein .38s cubic-bezier(.2,.8,.3,1) var(--in, 0ms) both; }
+@keyframes tilein { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+.grid { display: grid; }
+.cell { position: relative; width: var(--cell); height: var(--cell); cursor: pointer; --d: 0ms; }
+.cell svg.tile { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.tile * { transition: fill var(--t) ease var(--d), stroke var(--t) ease var(--d), opacity var(--t) ease var(--d); }
+.tile .border { fill: var(--bb); filter: drop-shadow(0 2px 2px rgba(0,0,0,.12)); }
+.tile .fill { fill: var(--bf); }
+/* the bar on a held cell; what each special block adds to a tile is styled in its own file in js/blocks/ */
+.tile .cross { fill: none; stroke-linecap: round; opacity: 0; stroke: var(--bb); stroke-width: 12; }
+.cell.white .border { fill: var(--wb); }
+.cell.white .fill { fill: var(--wf); }
+.cell.white .cross { stroke: var(--wb); }
+.cell.locked .cross { opacity: 1; }
+.cell.lock .cross { opacity: 0; }
+.cell.pop .tile { animation: pop .42s ease var(--d) both; }
+@keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(.84); } 100% { transform: scale(1); } }
+.tile { transform-origin: 50% 50%; }
+.board .cell:hover .fill { filter: brightness(1.06); }
+
+.padlock { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; pointer-events: none;
+  color: var(--bi); font-size: calc(var(--cell) * .14); font-weight: 400;
+  transition: color var(--t) ease var(--d), opacity .3s ease, transform .3s ease; }
+.cell.white .padlock { color: var(--wi); }
+.padlock svg { width: 34%; height: 34%; }
+.padlock.off svg { opacity: .45; }
+.padlock.gone { opacity: 0; transform: scale(1.7); }
+/* marks that blocks draw over a tile take the ink color of the tile they sit on */
+.deco, .rays { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; fill: none; stroke: var(--bi); stroke-width: 6; stroke-linejoin: round; stroke-linecap: round;
+  transition: stroke var(--t) ease var(--d), fill var(--t) ease var(--d), opacity .3s ease; }
+.cell.white .deco, .cell.white .rays { stroke: var(--wi); }
+.padlock .num { white-space: pre; }
+.cell.shake { animation: shake .3s; }
+@keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+
+#status { height: 44px; margin-top: 14px; display: flex; align-items: center; gap: 12px; font-size: 15px; opacity: 0; transition: opacity .3s; }
+#status.show { opacity: 1; }
+#status button { font: inherit; padding: 6px 16px; border-radius: 5px; border: 3px solid var(--bb); background: var(--bf); color: var(--bi); cursor: pointer; }
+#count { font-size: 12px; color: var(--dim); }
+#rulesBox { position: fixed; right: 18px; top: 62px; width: min(340px, calc(100% - 36px)); padding: 14px 18px; border-radius: 6px;
+  background: var(--bg); border: 3px solid var(--wb); box-shadow: 0 6px 20px rgba(0,0,0,.12); font-size: 13.5px; line-height: 1.5; animation: fade .25s ease both; user-select: text; }
+#rulesBox ul { margin: 0; padding-left: 18px; } #rulesBox li { margin: 4px 0; }
+@media (max-width: 900px) { #rulesBox { position: static; margin: 0 auto 24px; } }
+@media (prefers-reduced-motion: reduce) { :root { --t: 0s; --step: 0ms; } .cell.pop .tile, .view, .cell { animation: none; } }

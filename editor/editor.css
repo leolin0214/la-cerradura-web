@@ -1,0 +1,38 @@
+/* the level editor; the board itself is styled by style.css and the block files */
+body.editor { user-select: none; }
+.editor .brand { font-size: 18px; }
+.editor a.ib { display: block; }
+#note { font-size: 13px; margin-right: 8px; transition: opacity .3s; }
+.cols { display: grid; grid-template-columns: 230px 1fr 300px; gap: 18px; padding: 0 18px 30px; align-items: start; }
+@media (max-width: 1000px) { .cols { grid-template-columns: 1fr; } }
+.editor aside, .editor main { min-width: 0; }
+.editor button, .editor input, .editor select { font: inherit; font-size: 13px; color: var(--ink); background: var(--bg); border: 2px solid var(--wb); border-radius: 5px; padding: 4px 9px; }
+.editor button { cursor: pointer; } .editor button:hover:not(:disabled) { border-color: var(--dim); } .editor button:disabled { opacity: .4; cursor: default; }
+.editor .ib { border: 0; background: none; padding: 8px; }
+.editor input[type=number] { width: 56px; } .editor input { user-select: text; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0; } .row.center { justify-content: center; }
+.seg { display: flex; } .seg button { border-radius: 0; margin-left: -2px; } .seg button:first-child { border-radius: 5px 0 0 5px; margin: 0; } .seg button:last-child { border-radius: 0 5px 5px 0; }
+.seg button.on { background: var(--bf); border-color: var(--bb); color: var(--bi); position: relative; }
+.sizes { font-size: 13px; } .sizes b { display: inline-block; min-width: 18px; text-align: center; font-weight: 400; } .sizes button { padding: 1px 8px; }
+#list { max-height: calc(100vh - 150px); overflow: auto; font-size: 13px; }
+#list h4 { margin: 12px 0 4px; font-weight: 400; color: var(--dim); font-size: 12px; }
+#list .it { display: flex; gap: 8px; padding: 3px 8px; border-radius: 4px; cursor: pointer; align-items: baseline; }
+#list .it:hover { background: rgba(128,128,128,.12); } #list .it.on { background: rgba(128,128,128,.24); }
+#list .it code, .hint code { font-family: ui-monospace, monospace; font-size: 12px; color: var(--dim); }
+#list .it .res { margin-left: auto; font-size: 12px; } .bad { color: #c0392b; } .good { color: #2e8b57; }
+.editor main { display: flex; flex-direction: column; align-items: center; }
+.editor #board { margin: 10px 0 0; }
+.editor #status { height: 30px; margin-top: 6px; }
+#palette { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; max-width: 640px; }
+#palette button { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 74px; padding: 5px 2px 4px; font-size: 10.5px; line-height: 1.15; }
+#palette button.on { border-color: var(--ink); background: rgba(128,128,128,.14); }
+#palette .mini { pointer-events: none; height: 40px; }
+#panel section { border: 2px solid var(--wb); border-radius: 6px; padding: 10px 14px 12px; margin-bottom: 14px; font-size: 13px; background: var(--bg); }
+#panel h3 { margin: 0 0 8px; font-size: 14px; font-weight: 400; }
+#panel label { display: inline-block; margin: 3px 10px 3px 0; } #panel label.wide { display: block; } #panel label.wide input { width: 100%; margin-top: 2px; }
+.hint { color: var(--dim); font-size: 12px; line-height: 1.45; margin: 8px 0 0; }
+#verdict ul { margin: 6px 0 0; padding-left: 18px; } #verdict li { margin: 2px 0; }
+#verdict table { border-collapse: collapse; } #verdict td { padding: 1px 10px 1px 0; }
+#recipeForm .blk { display: flex; align-items: center; gap: 6px; margin: 3px 0; } #recipeForm .blk span { flex: 1; }
+#recipeForm input[type=number] { width: 46px; padding: 3px 5px; }
+.editor [hidden] { display: none !important; }

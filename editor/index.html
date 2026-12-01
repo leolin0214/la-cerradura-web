@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Cerradura – level editor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="editor.css">
+</head>
+<body class="editor">
+<div class="top">
+  <div class="left"><a class="ib" id="back" href="../" title="Open the game"></a><span class="brand">La Cerradura · level editor</span></div>
+  <div class="right"><span id="note"></span></div>
+</div>
+<div class="cols">
+  <aside id="side">
+    <div class="row"><button id="new">New level</button><button id="verifyAll">Verify all</button></div>
+    <div id="list"></div>
+  </aside>
+  <main>
+    <div class="row center">
+      <div class="seg" id="mode"><button data-m="edit" class="on">Edit</button><button data-m="play">Play</button></div>
+      <span class="sizes">Rows <button data-s="r-">−</button><b id="nr"></b><button data-s="r+">+</button> Columns <button data-s="c-">−</button><b id="nc"></b><button data-s="c+">+</button></span>
+      <span class="playtools" hidden><button id="undo">Undo</button><button id="reset">Reset</button><button id="solve">Play the solution</button></span>
+    </div>
+    <div id="board" class="board"></div>
+    <div id="status"></div>
+    <div id="palette"></div>
+    <div class="row center arg" id="argRow" hidden><label><span id="argLabel"></span> <input type="number" id="arg"></label></div>
+  </main>
+  <aside id="panel">
+    <section>
+      <h3>Solver</h3>
+      <div id="verdict">…</div>
+    </section>
+    <section>
+      <h3>Save</h3>
+      <label>Id <input id="lid" size="8" spellcheck="false"></label>
+      <label>Place <input id="place" size="4" placeholder="A01" spellcheck="false"></label>
+      <label class="wide">Chapter name <input id="chapter"></label>
+      <div class="row"><button id="save">Save</button><button id="saveNew">Save as new</button><button id="del">Delete</button></div>
+      <p class="hint">A level without a place is kept as a spare. The file is <code>levels/&lt;id&gt;.json</code>; places are in <code>levels/index.json</code>.</p>
+    </section>
+    <section>
+      <h3>Generator</h3>
+      <label class="wide">Start from the recipe of <select id="recipe"></select></label>
+      <div id="recipeForm"></div>
+      <label>Seconds <input type="number" id="seconds" value="10" min="1" max="600"></label>
+      <div class="row"><button id="gen">Generate</button><button id="stop" disabled>Stop</button></div>
+      <div id="genNote" class="hint"></div>
+    </section>
+  </aside>
+</div>
+<script src="../js/load.js"></script>
+<script src="../js/view.js"></script>
+<script src="editor.js"></script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Cerradura</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="menu" class="view">
+  <div class="top">
+    <div class="left"><span class="brand">La Cerradura</span></div>
+  </div>
+  <div id="nav"></div>
+</div>
+<div id="game" class="view" hidden>
+  <div class="top">
+    <div class="left">
+      <button class="ib" id="back" title="Menu (Esc)"></button>
+      <button class="ib" id="undo" title="Undo (Z)"></button>
+      <button class="ib" id="reset" title="Reset (R)"></button>
+    </div>
+    <div class="right">
+      <button class="ib" id="help" title="How it works"></button>
+      <button class="ib" id="prev" title="Previous"></button>
+      <span id="title"></span>
+      <button class="ib" id="nextlv" title="Next"></button>
+    </div>
+  </div>
+  <div class="stage">
+    <div id="board" class="board"></div>
+    <div id="status"></div>
+    <div id="count"></div>
+  </div>
+  <div id="rulesBox" hidden><ul id="rules"></ul></div>
+</div>
+<script src="js/load.js" data-only="rules"></script>
+<script src="js/view.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
