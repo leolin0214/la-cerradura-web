@@ -11,6 +11,7 @@ const LOCK = require('../js/load.js'), store = require('./store.js');
 const args = process.argv.slice(2), admin = args.includes('--admin');
 const root = path.join(__dirname, '..'), port = +args.find((a) => /^\d+$/.test(a)) || +process.env.PORT || 8080;
 const reportFile = process.env.REPORT_FILE || path.join(root, 'reports.jsonl');
+const MAX_REPORT_BYTES = 1024 * 1024;
 // what may be read: the game's files, and the editor's with --admin
 const open = (url) => /^\/(index\.html|style\.css|js\/[\w/-]+\.js|levels\/[\w-]+\.json)$/.test(url) || (admin && /^\/editor\/[\w-]+\.(html|js|css)$/.test(url));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png' };
@@ -51,7 +52,10 @@ async function addReport(req, res) {
   for (const key of ['id', 'time', 'at']) if (typeof input[key] === 'string') report[key] = input[key];
   for (const key of ['timeMs', 'moves', 'best']) if (Number.isSafeInteger(input[key]) && input[key] >= 0) report[key] = input[key];
   if (typeof input.solved === 'boolean') report.solved = input.solved;
-  fs.appendFileSync(reportFile, JSON.stringify(report) + '\n');
+  const line = JSON.stringify(report) + '\n';
+  const size = fs.statSync(reportFile, { throwIfNoEntry: false })?.size ?? 0;
+  if (size + Buffer.byteLength(line) > MAX_REPORT_BYTES) return send(res, 413, { error: 'report storage full' });
+  fs.appendFileSync(reportFile, line);
   console.log('Report:', JSON.stringify({ level, difficulty, interestingness, time: report.time, moves: report.moves }));
   return send(res, 200, { ok: true, report });
 }

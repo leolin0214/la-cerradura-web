@@ -5,8 +5,9 @@ from playwright.sync_api import expect, sync_playwright
 root = pathlib.Path(__file__).resolve().parent.parent
 sols = json.loads(subprocess.check_output(['node', 'tools/verify.js', '--json'], cwd=root))
 reports = tempfile.TemporaryDirectory()
+report_file = pathlib.Path(reports.name) / 'reports.jsonl'
 server = subprocess.Popen(['node', 'tools/server.js', '--admin', '8791'], cwd=root, stdout=subprocess.DEVNULL,
-                          env={**os.environ, 'REPORT_FILE': str(pathlib.Path(reports.name) / 'reports.jsonl')}); time.sleep(1)
+                          env={**os.environ, 'REPORT_FILE': str(report_file)}); time.sleep(1)
 base = 'http://localhost:8791/'
 try:
   with sync_playwright() as p:
@@ -67,6 +68,20 @@ try:
     assert report['timeMs'] >= 0 and report['solved'] and report['id'] and report['at']
     expect(page.locator('#feedbackNote')).to_have_text('Feedback sent. Thanks!')
     assert page.request.get(base + 'api/reports').json() == {'reports': [report]}
+
+    cap = 1024 * 1024
+    stored = report_file.read_bytes()
+    multibyte = {**valid, 'level': 'É01'}
+    line = (json.dumps(multibyte, ensure_ascii=False, separators=(',', ':')) + '\n').encode()
+    padding = cap - len(stored) - len(line)
+    report_file.write_bytes(stored[:-1] + b' ' * (padding + 1) + b'\n')
+    response = page.request.post(base + 'api/report', data=multibyte)
+    assert response.status == 413 and response.json() == {'error': 'report storage full'}
+    assert report_file.stat().st_size == cap - len(line) + 1
+    report_file.write_bytes(stored[:-1] + b' ' * padding + b'\n')
+    assert page.request.post(base + 'api/report', data=multibyte).ok
+    assert report_file.stat().st_size == cap
+    report_file.write_bytes(stored)
 
     page.click('#nextlv')
     expect(submit).to_be_enabled()
