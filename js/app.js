@@ -40,9 +40,10 @@
   function showScores() {
     const saved = ready ? feedback[idOf(li)] : null;
     for (const key of scores) {
-      $(key).value = saved?.[key] ?? 0;
-      $(key + 'Score').value = $(key).value;
-      $(key).disabled = !ready;
+      const input = $(key), value = saved?.[key];
+      input.value = Number.isInteger(value) && value >= +input.min && value <= +input.max ? value : input.defaultValue;
+      $(key + 'Score').value = input.value;
+      input.disabled = !ready;
     }
     $('report').disabled = !ready;
   }

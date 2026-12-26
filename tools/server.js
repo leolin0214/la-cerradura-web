@@ -32,9 +32,9 @@ const body = (req) => new Promise((ok, fail) => {
 async function addReport(req, res) {
   let input;
   try { input = await body(req); } catch (e) { return send(res, 400, { error: e.message }); }
-  const isScore = (n) => Number.isInteger(n) && n >= -10 && n <= 10;
-  if (!input || typeof input.level !== 'string' || !input.level.trim() || !isScore(input.difficulty) || !isScore(input.interestingness)) {
-    return send(res, 400, { error: 'Expected a level string and integer difficulty and interestingness scores from -10 to 10.' });
+  const isScore = (n, min) => Number.isInteger(n) && n >= min && n <= 10;
+  if (!input || typeof input.level !== 'string' || !input.level.trim() || !isScore(input.difficulty, 1) || !isScore(input.interestingness, -10)) {
+    return send(res, 400, { error: 'Expected a level string, integer difficulty from 1 to 10, and integer interestingness from -10 to 10.' });
   }
   const { level, difficulty, interestingness } = input, report = { level, difficulty, interestingness };
   for (const key of ['id', 'time', 'at']) if (typeof input[key] === 'string') report[key] = input[key];

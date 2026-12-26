@@ -30,10 +30,10 @@ try:
     expect(submit).to_be_enabled()
     assert page.request.get(base + 'api/reports').json() == {'reports': []}
     assert page.request.post(base + 'api/report', data='{').status == 400
-    valid = {'level': first['slot'], 'difficulty': -10, 'interestingness': 10}
-    for invalid in ({'level': ''}, {'difficulty': -11}, {'interestingness': 11}, {'difficulty': 0.5}, {'interestingness': '0'}, {'interestingness': None}):
+    valid = {'level': first['slot'], 'difficulty': 1, 'interestingness': 10}
+    for invalid in ({'level': ''}, {'difficulty': 0}, {'difficulty': 11}, {'interestingness': -11}, {'interestingness': 11}, {'difficulty': 1.5}, {'interestingness': '0'}, {'interestingness': None}):
         assert page.request.post(base + 'api/report', data={**valid, **invalid}).status == 400
-    expect(difficulty).to_have_value('0')
+    expect(difficulty).to_have_value('5')
     expect(interestingness).to_have_value('0')
     expect(timer).to_have_text('0:00')
     page.clock.run_for(1200)
@@ -48,11 +48,11 @@ try:
 
     difficulty.press('Home')
     difficulty.press('ArrowRight')
-    expect(page.locator('#difficultyScore')).to_have_text('-9')
+    expect(page.locator('#difficultyScore')).to_have_text('2')
     expect(page.locator('#board')).to_have_attribute('data-k', first['slot'])
     difficulty.press('Home')
     interestingness.press('End')
-    expect(page.locator('#difficultyScore')).to_have_text('-10')
+    expect(page.locator('#difficultyScore')).to_have_text('1')
     expect(page.locator('#interestingnessScore')).to_have_text('10')
     with page.expect_response(base + 'api/report') as response:
         submit.click()
@@ -66,7 +66,7 @@ try:
     page.click('#nextlv')
     expect(submit).to_be_enabled()
     expect(timer).to_have_text('0:00')
-    expect(difficulty).to_have_value('0')
+    expect(difficulty).to_have_value('5')
     expect(interestingness).to_have_value('0')
     page.click('#back')
     menu_time = timer.text_content()
@@ -74,7 +74,7 @@ try:
     assert timer.text_content() == menu_time
     page.goto(base + '#' + first['slot'])
     page.reload()
-    expect(difficulty).to_have_value('-10')
+    expect(difficulty).to_have_value('1')
     expect(interestingness).to_have_value('10')
     page.route(base + 'api/report', lambda route: route.fulfill(content_type='text/html', body='<h1>Static host</h1>'))
     difficulty.press('End')
