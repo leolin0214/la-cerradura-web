@@ -9,7 +9,8 @@
     "G": "Blast locks",
     "H": "Tunnels",
     "I": "Shade locks",
-    "J": "Finale"
+    "J": "Finale",
+    "K": "Cracks and crossings"
   },
   "levels": {
     "A01": "5ijv97",
@@ -111,6 +112,16 @@
     "J07": "y57yxp",
     "J08": "r20fnu",
     "J09": "ly6ipb",
-    "J10": "1edi6g"
+    "J10": "1edi6g",
+    "K01": "kcrk01",
+    "K02": "kcrk02",
+    "K03": "kcrk03",
+    "K04": "kcrk04",
+    "K05": "kbrg01",
+    "K06": "kbrg02",
+    "K07": "kbrg03",
+    "K08": "kbrg04",
+    "K09": "kmix01",
+    "K10": "kmix02"
   }
 }
