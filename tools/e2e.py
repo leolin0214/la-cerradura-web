@@ -1,10 +1,12 @@
 # python3 tools/e2e.py  — starts tools/server.js --admin, plays every level in headless Chromium with the solver's answers,
 # then uses the editor: paint, solve, generate, save, delete (needs playwright). Leaves the level files as they were.
-import json, subprocess, pathlib, time
-from playwright.sync_api import sync_playwright
+import json, os, subprocess, pathlib, tempfile, time
+from playwright.sync_api import expect, sync_playwright
 root = pathlib.Path(__file__).resolve().parent.parent
 sols = json.loads(subprocess.check_output(['node', 'tools/verify.js', '--json'], cwd=root))
-server = subprocess.Popen(['node', 'tools/server.js', '--admin', '8791'], cwd=root, stdout=subprocess.DEVNULL); time.sleep(1)
+reports = tempfile.TemporaryDirectory()
+server = subprocess.Popen(['node', 'tools/server.js', '--admin', '8791'], cwd=root, stdout=subprocess.DEVNULL,
+                          env={**os.environ, 'REPORT_FILE': str(pathlib.Path(reports.name) / 'reports.jsonl')}); time.sleep(1)
 base = 'http://localhost:8791/'
 try:
   with sync_playwright() as p:
@@ -17,6 +19,73 @@ try:
         for what, cell in s['moves']:
             if what == 'open': page.dblclick(f'#board .cell[data-i="{cell}"]')
             else: page.click(f'#board .cell[data-i="{cell}"]')
+
+    page.clock.install()
+    first = sols[0]
+    page.locator('#nav button').first.click()
+    timer = page.locator('#timer')
+    difficulty = page.get_by_role('slider', name='Difficulty', exact=True)
+    interestingness = page.get_by_role('slider', name='Interestingness', exact=True)
+    submit = page.get_by_role('button', name='Report', exact=True)
+    expect(submit).to_be_enabled()
+    assert page.request.get(base + 'api/reports').json() == {'reports': []}
+    assert page.request.post(base + 'api/report', data='{').status == 400
+    valid = {'level': first['slot'], 'difficulty': -10, 'interestingness': 10}
+    for invalid in ({'level': ''}, {'difficulty': -11}, {'interestingness': 11}, {'difficulty': 0.5}, {'interestingness': '0'}, {'interestingness': None}):
+        assert page.request.post(base + 'api/report', data={**valid, **invalid}).status == 400
+    expect(difficulty).to_have_value('0')
+    expect(interestingness).to_have_value('0')
+    expect(timer).to_have_text('0:00')
+    page.clock.run_for(1200)
+    expect(timer).to_have_text('0:01')
+    page.click('#reset')
+    expect(timer).to_have_text('0:00')
+    play(first)
+    expect(page.locator('#status')).to_contain_text('Perfect')
+    won_time = timer.inner_text()
+    page.clock.run_for(1300)
+    expect(timer).to_have_text(won_time)
+
+    difficulty.press('Home')
+    difficulty.press('ArrowRight')
+    expect(page.locator('#difficultyScore')).to_have_text('-9')
+    expect(page.locator('#board')).to_have_attribute('data-k', first['slot'])
+    difficulty.press('Home')
+    interestingness.press('End')
+    expect(page.locator('#difficultyScore')).to_have_text('-10')
+    expect(page.locator('#interestingnessScore')).to_have_text('10')
+    with page.expect_response(base + 'api/report') as response:
+        submit.click()
+    report = response.value.json()['report']
+    assert response.value.ok and all(report[key] == value for key, value in valid.items())
+    assert report['time'] == won_time and report['moves'] == report['best'] == len(first['moves'])
+    assert report['timeMs'] >= 0 and report['solved'] and report['id'] and report['at']
+    expect(page.locator('#feedbackNote')).to_have_text('Feedback sent. Thanks!')
+    assert page.request.get(base + 'api/reports').json() == {'reports': [report]}
+
+    page.click('#nextlv')
+    expect(submit).to_be_enabled()
+    expect(timer).to_have_text('0:00')
+    expect(difficulty).to_have_value('0')
+    expect(interestingness).to_have_value('0')
+    page.click('#back')
+    menu_time = timer.text_content()
+    page.clock.run_for(1200)
+    assert timer.text_content() == menu_time
+    page.goto(base + '#' + first['slot'])
+    page.reload()
+    expect(difficulty).to_have_value('-10')
+    expect(interestingness).to_have_value('10')
+    page.route(base + 'api/report', lambda route: route.fulfill(content_type='text/html', body='<h1>Static host</h1>'))
+    difficulty.press('End')
+    interestingness.press('Home')
+    submit.click()
+    expect(page.locator('#feedbackNote')).to_have_text('Saved on this device only.')
+    assert page.evaluate("JSON.parse(localStorage.getItem('lock.feedback'))")[report['id']] == {'difficulty': 10, 'interestingness': -10}
+    page.unroute(base + 'api/report')
+    page.click('#back')
+    print('feedback: timer advances, resets, stops and switches; score bounds, submission, persistence and local fallback: ok')
+
     for s in sols:
         page.evaluate(f"location.hash='#{s['slot']}'"); page.wait_for_selector(f'#board[data-k="{s["slot"]}"]:not(.out)')
         play(s)
@@ -87,3 +156,5 @@ try:
     b.close()
 finally:
   server.terminate()
+  server.wait()
+  reports.cleanup()

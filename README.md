@@ -41,6 +41,10 @@ without it the editor and every request that changes a level file do not exist. 
 generator or spare levels. The game reads the level files, so opening `index.html` straight from a folder does not
 work.
 
+To collect difficulty and interestingness scores, serve the demo with `node tools/server.js`. Reports are written to
+`reports.jsonl` (override its path with `REPORT_FILE`) and are available at `GET /api/reports`.
+Static builds, including GitHub Pages, can remember scores on the player's device but cannot collect reports.
+
 The game is online at https://leolin0214.github.io/la-cerradura-web/. Every push to `main` runs
 `.github/workflows/pages.yml`, which verifies the levels, builds `dist/` and deploys it to GitHub Pages. To change
 the levels players see: edit with `--admin`, commit the level files, push to `main`.

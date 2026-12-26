@@ -5,7 +5,11 @@
   let places = [], index = { chapters: {}, levels: {} };   // places: ['A01', ...] in play order
   let done = JSON.parse(store.getItem('lock.solved') || '{}');   // level id -> fewest moves it was solved in
   let perfect = JSON.parse(store.getItem('lock.perfect') || '{}');   // level id -> 1 once solved in the fewest moves possible
-  let li = -1, shown = null, busy = 0;
+  let feedback = {};
+  try { feedback = JSON.parse(store.getItem('lock.feedback')) || {}; } catch {}
+  let li = -1, shown = null, ready = false, opening = 0;
+  let elapsed = 0, startedAt = null, tick, notice = 0, clearNote;
+  const scores = ['difficulty', 'interestingness'];
   const cache = {};
   const level = (id) => (cache[id] = cache[id] || fetch('levels/' + id + '.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error('levels/' + id + '.json is missing'); return r.json(); }));
   const idOf = (k) => index.levels[places[k]];
@@ -17,15 +21,64 @@
   $('help').innerHTML = ico('<path d="M9.2 9a3 3 0 1 1 4.3 2.7c-.9.5-1.5 1.2-1.5 2.3"/><path d="M12 18h.01"/>');
   $('prev').innerHTML = ico('<path d="m14 6-6 6 6 6z" fill="currentColor"/>');
   $('nextlv').innerHTML = ico('<path d="m10 6 6 6-6 6z" fill="currentColor"/>');
-
+  const elapsedNow = () => elapsed + (startedAt === null ? 0 : performance.now() - startedAt);
+  function formatTime(ms) {
+    const s = Math.floor(ms / 1000);
+    return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  }
+  function drawTime() { $('timer').textContent = formatTime(elapsedNow()); }
+  function startTime() {
+    if (startedAt !== null) return;
+    startedAt = performance.now();
+    tick = setInterval(drawTime, 200);
+  }
+  function stopTime() {
+    elapsed = elapsedNow(); startedAt = null;
+    clearInterval(tick);
+    drawTime();
+  }
+  function showScores() {
+    const saved = ready ? feedback[idOf(li)] : null;
+    for (const key of scores) {
+      $(key).value = saved?.[key] ?? 0;
+      $(key + 'Score').value = $(key).value;
+      $(key).disabled = !ready;
+    }
+    $('report').disabled = !ready;
+  }
+  function clearFeedbackNote() {
+    clearTimeout(clearNote);
+    $('feedbackNote').textContent = '';
+    return ++notice;
+  }
+  async function sendReport(e) {
+    e.preventDefault();
+    if (!ready) return;
+    const current = clearFeedbackNote(), id = idOf(li), timeMs = Math.floor(elapsedNow());
+    const ratings = { difficulty: $('difficulty').valueAsNumber, interestingness: $('interestingness').valueAsNumber };
+    const report = { level: places[li], id, ...ratings, timeMs, time: formatTime(timeMs),
+      moves: player.hist.length, best: player.L.best, solved: player.won(), at: new Date().toISOString() };
+    feedback[id] = ratings;
+    let message = 'Saved on this device only.';
+    try { store.setItem('lock.feedback', JSON.stringify(feedback)); } catch { message = 'Feedback could not be saved.'; }
+    try {
+      const res = await fetch('/api/report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(report), keepalive: true });
+      if (res.ok && (await res.json()).ok === true) message = 'Feedback sent. Thanks!';
+    } catch {}
+    if (current !== notice) return;
+    $('feedbackNote').textContent = message;
+    clearNote = setTimeout(clearFeedbackNote, 2500);
+  }
 
   const player = LOCK.player($('board'), {
-    tap(i) { if (!busy) player.tap(i); },
+    tap(i) { if (ready) player.tap(i); },
     say(t) { $('status').className = 'show'; $('status').textContent = t; },
     changed(p) {
-      $('undo').disabled = !p.hist.length; $('reset').disabled = !p.hist.length;
+      $('undo').disabled = !p.hist.length;
       $('count').textContent = 'Moves ' + p.hist.length + ' · best ' + p.L.best;
       const won = p.won(), id = idOf(li);
+      if (won) stopTime();
+      else if (ready) startTime();
       if (won && !(done[id] <= p.hist.length)) { done[id] = p.hist.length; store.setItem('lock.solved', JSON.stringify(done)); }
       if (won && p.hist.length <= p.L.best && !perfect[id]) { perfect[id] = 1; store.setItem('lock.perfect', JSON.stringify(perfect)); }
       $('status').className = won ? 'show ok' : '';
@@ -34,7 +87,15 @@
   });
 
   function show(v) { if (shown === v) return; shown = v; $('menu').hidden = v !== 'menu'; $('game').hidden = v !== 'game'; }
-  function menu() { li = -1; nav(); show('menu'); if (location.hash) window.history.replaceState(null, '', location.pathname + location.search); }
+  function leaveLevel() {
+    ++opening;
+    ready = false;
+    stopTime();
+    showScores();
+    clearFeedbackNote();
+    $('undo').disabled = $('reset').disabled = true;
+  }
+  function menu() { leaveLevel(); li = -1; nav(); show('menu'); if (location.hash) window.history.replaceState(null, '', location.pathname + location.search); }
   function nav() {
     const letters = [...new Set(places.map((p) => p[0]))];
     $('nav').innerHTML = letters.map((c) => '<div class="chap"><div class="cletter">' + c + '</div><div class="lv">' +
@@ -42,24 +103,36 @@
       '</div><div class="cname">' + (index.chapters[c] || '') + '</div></div>').join('');
   }
   async function open(k) {
+    leaveLevel();
+    const current = opening;
+    elapsed = 0; drawTime();
     li = k;
     const first = !places[k - 1] || places[k - 1][0] !== places[k][0];
     if (location.hash !== '#' + places[k]) window.history.replaceState(null, '', '#' + places[k]);
     $('title').textContent = title(k);
     $('title').title = index.chapters[places[k][0]] || '';
     $('prev').disabled = k === 0; $('nextlv').disabled = !places[k + 1];
-    clearTimeout(busy); busy = 0;
-    const wait = shown === 'game' ? new Promise((ok) => { $('board').classList.add('out'); $('status').className = ''; busy = setTimeout(ok, 220); }) : (show('game'), Promise.resolve());
+    $('board').classList.add('out');
+    $('status').className = '';
+    $('count').textContent = '';
+    const wait = shown === 'game' ? new Promise((ok) => setTimeout(ok, 220)) : Promise.resolve();
+    show('game');
     let lv;
-    try { [lv] = await Promise.all([level(idOf(k)), wait]); } catch (e) { busy = 0; $('status').className = 'show'; $('status').textContent = e.message; return; }
-    if (li !== k) return;   // another level was asked for meanwhile
-    busy = 0;
+    try { [lv] = await Promise.all([level(idOf(k)), wait]); } catch (e) {
+      if (current === opening) { $('status').className = 'show'; $('status').textContent = e.message; }
+      return;
+    }
+    if (current !== opening) return;
     const L = LOCK.parse(JSON.parse(JSON.stringify(lv)));
     $('rules').innerHTML = LOCK.rulesFor(L).map((t) => '<li>' + t + '</li>').join('');
     $('rulesBox').hidden = !first || !!done[idOf(k)];
-    const fit = Math.floor(Math.min((innerWidth - 24) / L.cols, (innerHeight - 190) / L.rows, 110));
+    const fit = Math.floor(Math.min((innerWidth - 24) / L.cols, (innerHeight - 268) / L.rows, 110));
     player.load(L, { enter: true, cell: Math.max(fit, 36) });
     $('board').dataset.k = places[k]; $('board').classList.remove('out');
+    ready = true;
+    $('reset').disabled = false;
+    showScores();
+    if (!player.won()) startTime();
     if (places[k + 1]) level(idOf(k + 1)).catch(() => {});
   }
   $('nav').onclick = (e) => { const b = e.target.closest('button'); if (b) open(+b.dataset.l); };
@@ -68,10 +141,19 @@
   $('prev').onclick = () => open(li - 1);
   $('nextlv').onclick = () => open(li + 1);
   $('help').onclick = () => { $('rulesBox').hidden = !$('rulesBox').hidden; };
-  $('undo').onclick = () => { if (!busy) player.undo(); };
-  $('reset').onclick = () => { if (!busy) player.reset(); };
+  $('undo').onclick = () => { if (ready) player.undo(); };
+  $('reset').onclick = () => {
+    if (!ready) return;
+    stopTime();
+    elapsed = 0; drawTime();
+    player.reset();
+    if (!player.won()) startTime();
+  };
+  for (const key of scores) $(key).oninput = () => { $(key + 'Score').value = $(key).value; clearFeedbackNote(); };
+  $('feedback').onsubmit = sendReport;
   window.addEventListener('keydown', (e) => {
     if (li < 0) return;
+    if (scores.includes(e.target.id) && ['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
     if (e.key === 'z' || e.key === 'u') $('undo').click();
     else if (e.key === 'r') $('reset').click();
     else if (e.key === 'Escape' || e.key === 'q') menu();

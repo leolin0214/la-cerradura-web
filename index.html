@@ -19,8 +19,8 @@
   <div class="top">
     <div class="left">
       <button class="ib" id="back" title="Menu (Esc)"></button>
-      <button class="ib" id="undo" title="Undo (Z)"></button>
-      <button class="ib" id="reset" title="Reset (R)"></button>
+      <button class="ib" id="undo" title="Undo (Z)" disabled></button>
+      <button class="ib" id="reset" title="Reset (R)" disabled></button>
     </div>
     <div class="right">
       <button class="ib" id="help" title="How it works"></button>
@@ -32,7 +32,17 @@
   <div class="stage">
     <div id="board" class="board"></div>
     <div id="status"></div>
-    <div id="count"></div>
+    <div id="metrics"><span id="count"></span><span>Time <span id="timer">0:00</span></span></div>
+    <form id="feedback" aria-label="Rate this level">
+      <label for="difficulty">Difficulty</label>
+      <input type="range" id="difficulty" min="-10" max="10" step="1" value="0" disabled>
+      <output id="difficultyScore" for="difficulty">0</output>
+      <label for="interestingness">Interestingness</label>
+      <input type="range" id="interestingness" min="-10" max="10" step="1" value="0" disabled>
+      <output id="interestingnessScore" for="interestingness">0</output>
+      <button type="submit" id="report" disabled>Report</button>
+    </form>
+    <div id="feedbackNote" role="status"></div>
   </div>
   <div id="rulesBox" hidden><ul id="rules"></ul></div>
 </div>
