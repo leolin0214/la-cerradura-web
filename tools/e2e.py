@@ -11,7 +11,8 @@ server = subprocess.Popen(['node', 'tools/server.js', '--admin', '8791'], cwd=ro
 base = 'http://localhost:8791/'
 try:
   with sync_playwright() as p:
-    b = p.chromium.launch(); page = b.new_page(viewport={'width': 1300, 'height': 900}); errs = []; fails = []
+    b = p.chromium.launch(); context = b.new_context(viewport={'width': 1300, 'height': 900})
+    page = context.new_page(); errs = []; fails = []
     page.on('pageerror', lambda e: errs.append(str(e)))
     page.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
     page.on('dialog', lambda d: d.accept())
@@ -104,7 +105,7 @@ try:
     assert page.evaluate("JSON.parse(localStorage.getItem('lock.feedback'))")[report['id']] == {'difficulty': 10, 'interestingness': -10}
 
     second = sols[1]
-    other = page.context.new_page()
+    other = context.new_page()
     other.goto(base + '#' + second['slot'])
     other.get_by_role('button', name='Report', exact=True).click()
     expect(other.locator('#feedbackNote')).to_have_text('Feedback sent. Thanks!')
