@@ -26,6 +26,7 @@ The ten original chapters introduce blocks and keep using the earlier ones. The 
 | I. Shade locks | 81–90 | Lock with a dot: opens only while its own cell has the dot's color |
 | J. Finale | 91–100 | Mixes of all of the above |
 | K. Cracks and crossings | 101–110 | Compact cracked-cell and bridge puzzles |
+| L. Pairs and phases | 111–120 | Tunnels, twins, shade locks, and double locks that change the order of play |
 
 ## Run
 
@@ -100,4 +101,4 @@ four or more kinds of block, three of them must pass that test. Among the boards
 40% of reachable positions can still be solved, then the longest shortest solution and the largest share of lost
 positions. Inside a chapter the levels are sorted by that score; the first level of each chapter is a gentle opener.
 
-These figures are a stand-in for difficulty. Chapter K is ordered by the ideas it teaches rather than by that score. No level has been timed with human players.
+These figures are a stand-in for difficulty. Chapters K and L are ordered by the ideas they teach rather than by that score. No level has been timed with human players.
