@@ -10,8 +10,7 @@
     "H": "Tunnels",
     "I": "Shade locks",
     "J": "Finale",
-    "K": "Cracks and crossings",
-    "L": "Pairs and phases"
+    "K": "Cracks and crossings"
   },
   "levels": {
     "A01": "5ijv97",
@@ -124,15 +123,15 @@
     "K08": "kbrg04",
     "K09": "kmix01",
     "K10": "kmix02",
-    "L01": "ltun01",
-    "L02": "ltun02",
-    "L03": "ltwn01",
-    "L04": "ltwn02",
-    "L05": "lshd01",
-    "L06": "lshd02",
-    "L07": "ldbl01",
-    "L08": "ldbl02",
-    "L09": "lmix01",
-    "L10": "lmix02"
+    "K11": "ltun01",
+    "K12": "ltun02",
+    "K13": "ltwn01",
+    "K14": "ltwn02",
+    "K15": "lshd01",
+    "K16": "lshd02",
+    "K17": "ldbl01",
+    "K18": "ldbl02",
+    "K19": "lmix01",
+    "K20": "lmix02"
   }
 }
