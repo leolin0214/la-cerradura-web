@@ -1,6 +1,6 @@
 # La Cerradura
 
-A grid puzzle in 130 levels. Start it with `node tools/server.js` (see Run below).
+A grid puzzle in 140 levels. Start it with `node tools/server.js` (see Run below).
 
 ## Rules
 
@@ -11,7 +11,7 @@ A grid puzzle in 130 levels. Start it with `node tools/server.js` (see Run below
 
 ## Blocks
 
-The ten original chapters introduce blocks and keep using the earlier ones. The bonus chapter revisits locks and pins in 30 puzzles, from a two-tile introduction to multi-lock challenges.
+The ten original chapters introduce blocks and keep using the earlier ones. Chapter K starts with 30 lock-and-pin puzzles. Its last ten ask which locks to open first, even when several openings are legal.
 
 | Chapter | Levels | New block |
 |---|---|---|
@@ -25,7 +25,7 @@ The ten original chapters introduce blocks and keep using the earlier ones. The 
 | H. Tunnels | 71–80 | Two cells with the same round hole count as neighbours |
 | I. Shade locks | 81–90 | Lock with a dot: opens only while its own cell has the dot's color |
 | J. Finale | 91–100 | Mixes of all of the above |
-| K. Locks and pins workshop | 101–130 | Ordinary locks, exact-count locks, pins, and walls |
+| K. Locks and pins workshop | 101–140 | Ordinary locks, exact-count locks, pins, and walls |
 
 ## Run
 
