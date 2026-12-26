@@ -29,8 +29,13 @@ try:
     submit = page.get_by_role('button', name='Report', exact=True)
     expect(submit).to_be_enabled()
     assert page.request.get(base + 'api/reports').json() == {'reports': []}
-    assert page.request.post(base + 'api/report', data='{').status == 400
     valid = {'level': first['slot'], 'difficulty': 1, 'interestingness': 10}
+    response = page.request.post(base + 'api/report', headers={'Content-Type': 'text/plain'}, data=valid)
+    assert response.status == 415 and response.json() == {'error': 'Content-Type must be application/json'}
+    for origin in ('https://elsewhere.example', 'null'):
+        response = page.request.post(base + 'api/report', headers={'Origin': origin}, data=valid)
+        assert response.status == 403 and response.json() == {'error': 'cross-origin request rejected'}
+    assert page.request.post(base + 'api/report', headers={'Content-Type': 'application/json'}, data='{').status == 400
     for invalid in ({'level': ''}, {'difficulty': 0}, {'difficulty': 11}, {'interestingness': -11}, {'interestingness': 11}, {'difficulty': 1.5}, {'interestingness': '0'}, {'interestingness': None}):
         assert page.request.post(base + 'api/report', data={**valid, **invalid}).status == 400
     expect(difficulty).to_have_value('5')

@@ -30,6 +30,17 @@ const body = (req) => new Promise((ok, fail) => {
 });
 
 async function addReport(req, res) {
+  if (!req.headers['content-type']?.toLowerCase().startsWith('application/json')) {
+    return send(res, 415, { error: 'Content-Type must be application/json' });
+  }
+  const origin = req.headers.origin;
+  if (origin !== undefined) {
+    let host;
+    try { host = new URL(origin).host; } catch {}
+    if (!host || host !== req.headers.host?.toLowerCase()) {
+      return send(res, 403, { error: 'cross-origin request rejected' });
+    }
+  }
   let input;
   try { input = await body(req); } catch (e) { return send(res, 400, { error: e.message }); }
   const isScore = (n, min) => Number.isInteger(n) && n >= min && n <= 10;
