@@ -102,9 +102,28 @@ try:
     submit.click()
     expect(page.locator('#feedbackNote')).to_have_text('Saved on this device only.')
     assert page.evaluate("JSON.parse(localStorage.getItem('lock.feedback'))")[report['id']] == {'difficulty': 10, 'interestingness': -10}
+
+    second = sols[1]
+    other = page.context.new_page()
+    other.goto(base + '#' + second['slot'])
+    other.get_by_role('button', name='Report', exact=True).click()
+    expect(other.locator('#feedbackNote')).to_have_text('Feedback sent. Thanks!')
+    other.close()
+    difficulty.press('Home')
+    submit.click()
+    expect(page.locator('#feedbackNote')).to_have_text('Saved on this device only.')
+    first_scores = {'difficulty': 1, 'interestingness': -10}
+    assert page.evaluate("JSON.parse(localStorage.getItem('lock.feedback'))") == {
+        report['id']: first_scores, second['id']: {'difficulty': 5, 'interestingness': 0},
+    }
+    page.evaluate("localStorage.setItem('lock.feedback', '{')")
+    submit.click()
+    expect(page.locator('#feedbackNote')).to_have_text('Saved on this device only.')
+    assert page.evaluate("JSON.parse(localStorage.getItem('lock.feedback'))") == {report['id']: first_scores}
     page.unroute(base + 'api/report')
     page.click('#back')
     print('feedback: timer advances, resets, stops and switches; score bounds, submission, persistence and local fallback: ok')
+    print('review fixes: request headers, UTF-8 storage cap, cross-tab feedback merge and malformed storage recovery: ok')
 
     for s in sols:
         page.evaluate(f"location.hash='#{s['slot']}'"); page.wait_for_selector(f'#board[data-k="{s["slot"]}"]:not(.out)')

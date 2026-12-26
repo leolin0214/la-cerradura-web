@@ -5,8 +5,7 @@
   let places = [], index = { chapters: {}, levels: {} };   // places: ['A01', ...] in play order
   let done = JSON.parse(store.getItem('lock.solved') || '{}');   // level id -> fewest moves it was solved in
   let perfect = JSON.parse(store.getItem('lock.perfect') || '{}');   // level id -> 1 once solved in the fewest moves possible
-  let feedback = {};
-  try { feedback = JSON.parse(store.getItem('lock.feedback')) || {}; } catch {}
+  let feedback = readFeedback();
   let li = -1, shown = null, ready = false, opening = 0;
   let elapsed = 0, startedAt = null, tick, notice = 0, clearNote;
   const scores = ['difficulty', 'interestingness'];
@@ -37,6 +36,13 @@
     clearInterval(tick);
     drawTime();
   }
+  function readFeedback() {
+    try {
+      const saved = JSON.parse(store.getItem('lock.feedback'));
+      if (saved && typeof saved === 'object' && !Array.isArray(saved)) return saved;
+    } catch {}
+    return {};
+  }
   function showScores() {
     const saved = ready ? feedback[idOf(li)] : null;
     for (const key of scores) {
@@ -59,7 +65,7 @@
     const ratings = { difficulty: $('difficulty').valueAsNumber, interestingness: $('interestingness').valueAsNumber };
     const report = { level: places[li], id, ...ratings, timeMs, time: formatTime(timeMs),
       moves: player.hist.length, best: player.L.best, solved: player.won(), at: new Date().toISOString() };
-    feedback[id] = ratings;
+    feedback = { ...readFeedback(), [id]: ratings };
     let message = 'Saved on this device only.';
     try { store.setItem('lock.feedback', JSON.stringify(feedback)); } catch { message = 'Feedback could not be saved.'; }
     try {
