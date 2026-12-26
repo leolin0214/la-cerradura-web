@@ -1,6 +1,6 @@
 # La Cerradura
 
-A grid puzzle in 120 levels. Start it with `node tools/server.js` (see Run below).
+A grid puzzle in 130 levels. Start it with `node tools/server.js` (see Run below).
 
 ## Rules
 
@@ -11,7 +11,7 @@ A grid puzzle in 120 levels. Start it with `node tools/server.js` (see Run below
 
 ## Blocks
 
-The ten original chapters introduce blocks and keep using the earlier ones. The bonus chapter revisits cracked cells, bridges, tunnels, twins, shade locks, and double locks.
+The ten original chapters introduce blocks and keep using the earlier ones. The bonus chapter revisits locks and pins in 30 puzzles, from a two-tile introduction to multi-lock challenges.
 
 | Chapter | Levels | New block |
 |---|---|---|
@@ -25,7 +25,7 @@ The ten original chapters introduce blocks and keep using the earlier ones. The 
 | H. Tunnels | 71–80 | Two cells with the same round hole count as neighbours |
 | I. Shade locks | 81–90 | Lock with a dot: opens only while its own cell has the dot's color |
 | J. Finale | 91–100 | Mixes of all of the above |
-| K. Cracks and crossings | 101–120 | Cracked cells and bridges, followed by tunnels, twins, shade locks, and double locks |
+| K. Locks and pins workshop | 101–130 | Ordinary locks, exact-count locks, pins, and walls |
 
 ## Run
 
@@ -100,4 +100,4 @@ four or more kinds of block, three of them must pass that test. Among the boards
 40% of reachable positions can still be solved, then the longest shortest solution and the largest share of lost
 positions. Inside a chapter the levels are sorted by that score; the first level of each chapter is a gentle opener.
 
-These figures are a stand-in for difficulty. Chapter K is ordered by the ideas it teaches rather than by that score. No level has been timed with human players.
+These figures are a stand-in for difficulty. Chapter K is arranged from short introductions to harder puzzles for playtesting.
