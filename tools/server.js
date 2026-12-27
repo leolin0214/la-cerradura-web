@@ -11,6 +11,7 @@ const LOCK = require('../js/load.js'), store = require('./store.js');
 const args = process.argv.slice(2), admin = args.includes('--admin'), lab = args.includes('--lab');
 const root = path.join(__dirname, '..'), port = +args.find((a) => /^\d+$/.test(a)) || +process.env.PORT || 8080;
 const reportFile = process.env.REPORT_FILE || path.join(root, lab ? 'lab-reports.jsonl' : 'reports.jsonl');
+const labReportIds = lab ? new Map(require('../lab-levels.json').map(({ id }) => [id, 'lab-' + id.toLowerCase()])) : null;
 const MAX_REPORT_BYTES = 1024 * 1024;
 // what may be read: the game's files, and the editor's with --admin
 const open = (url) => (lab && ['/lab.html', '/lab.css', '/lab-levels.json'].includes(url)) || /^\/(index\.html|style\.css|js\/[\w/-]+\.js|levels\/[\w-]+\.json)$/.test(url) || (admin && /^\/editor\/[\w-]+\.(html|js|css)$/.test(url));
@@ -49,6 +50,9 @@ async function addReport(req, res) {
     return send(res, 400, { error: 'Expected a level string, integer difficulty from 1 to 10, and integer interestingness from -10 to 10.' });
   }
   const { level, difficulty, interestingness } = input, report = { level, difficulty, interestingness };
+  if (labReportIds && (!labReportIds.has(level) || labReportIds.get(level) !== input.id)) {
+    return send(res, 400, { error: 'Expected a valid lab level and matching id.' });
+  }
   for (const key of ['id', 'time', 'at']) if (typeof input[key] === 'string') report[key] = input[key];
   for (const key of ['timeMs', 'moves', 'best']) if (Number.isSafeInteger(input[key]) && input[key] >= 0) report[key] = input[key];
   if (typeof input.solved === 'boolean') report.solved = input.solved;

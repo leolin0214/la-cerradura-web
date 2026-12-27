@@ -34,6 +34,12 @@ with tempfile.TemporaryDirectory() as test_dir:
             page.on('pageerror', lambda err: errors.append(str(err)))
             page.clock.install()
             page.goto(base)
+            for ids in (dict(level='A01', id='campaign-level'),
+                        dict(level='R01', id='lab-r02')):
+                response = page.request.post(base + 'api/report',
+                                             data=dict(difficulty=5, interestingness=0, **ids))
+                assert response.status == 400 and response.json() == {'error': 'Expected a valid lab level and matching id.'}
+            assert page.request.get(base + 'api/reports').json() == {'reports': []}
             seen = set()
             for sol in solutions:
                 if sol['rule'] not in seen:
@@ -72,7 +78,7 @@ with tempfile.TemporaryDirectory() as test_dir:
                 expect(page.locator('#timer')).to_have_text('0:00')
             assert not errors, errors
             browser.close()
-            print(f"{len(solutions)} lab levels played at best; timer, undo/reset and isolated report readback OK; page errors: {errors}")
+            print(f"{len(solutions)} lab levels played at best; timer, undo/reset, campaign report rejection and lab report readback OK; page errors: {errors}")
     finally:
         server.terminate()
         server.wait()
