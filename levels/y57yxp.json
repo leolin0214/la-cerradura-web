@@ -1,10 +1,10 @@
 {
   "grid": [
-    "WBb#bb",
-    "yb=W=W",
+    "W###bb",
+    "bb=W=W",
     "BBBB#B",
-    "BbxWbW",
-    "WBb#wb"
+    "BbbWbW",
+    "W###wb"
   ],
   "mark": [
     ".....L",
@@ -20,5 +20,5 @@
     "......",
     ".....X"
   ],
-  "best": 9
+  "best": 10
 }

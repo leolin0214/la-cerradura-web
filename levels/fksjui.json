@@ -1,8 +1,8 @@
 {
   "grid": [
-    "W=bWbW",
-    "#wbwbB",
-    "wbbb#W",
+    "WWbWbW",
+    "bbbwbB",
+    "bbbb#W",
     "bw##Bb",
     "WbWBWW"
   ],
@@ -20,5 +20,5 @@
     ".D....",
     "......"
   ],
-  "best": 9
+  "best": 7
 }
