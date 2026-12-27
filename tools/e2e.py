@@ -83,6 +83,14 @@ try:
     page.click(f'#list .it[data-id="{old}"]'); page.wait_for_selector('#verdict .good')
     page.fill('#place', 'A01'); page.click('#save'); page.wait_for_function("document.getElementById('note').textContent.startsWith('Saved')")
     assert index()['levels']['A01'] == old, 'restored'
+    page.fill('#lid', 'newlevel')
+    page.fill('#place', 'A99')
+    page.click('#mode button[data-m="play"]')
+    play(sols[0])
+    assert 'Solution recorded.' in page.inner_text('#status'), 'manual solution recorded'
+    assert page.input_value('#lid') == 'newlevel' and page.input_value('#place') == 'A99', 'recording preserves save destination'
+    page.fill('#place', 'A01')
+    print('editor: recording preserves the entered level ID and place')
     # the generator: the recipe of F05 (a double lock and bridges) for a few seconds
     page.select_option('#recipe', label='F05'); page.fill('#seconds', '6'); page.click('#gen')
     page.wait_for_function("document.getElementById('genNote').textContent.includes('Loaded the best one')", timeout=30000)

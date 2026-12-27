@@ -48,7 +48,7 @@
       if (playback !== null || !p.hist.length || (cur.sol && cur.sol.length <= p.hist.length)) return;
       cur.sol = p.hist.map((h) => h[2]); dirty = true;
       $('status').textContent += ' Solution recorded.';
-      verify(); head();
+      verify(); head(true);
     },
   });
   function draw() {
@@ -58,9 +58,10 @@
     try { player.load(lv, { cell: size }); } catch (e) { $('board').innerHTML = ''; }
   }
   function changed() { delete cur.sol; dirty = true; draw(); verify(); head(); }
-  function head() {
+  function head(keepId) {
     if (!cur) return;
-    $('lid').value = cur.id || ''; $('lid').placeholder = 'new';
+    if (!keepId) $('lid').value = cur.id || '';
+    $('lid').placeholder = 'new';
     document.title = (dirty ? '* ' : '') + 'La Cerradura – level editor';
     $('del').disabled = !cur.id || !levels[cur.id];
     for (const el of $('list').querySelectorAll('.it')) el.classList.toggle('on', el.dataset.id === cur.id);
