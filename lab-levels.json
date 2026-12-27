@@ -70,5 +70,35 @@
     "grid": ["wbww", "wbwb", "bwww"],
     "locks": [{"at": 4}, {"at": 9}],
     "idea": "Open the lower lock first to free the right side for reshaping, then overlap crosses before the final opening and cleanup."
+  },
+  {
+    "id": "F01", "name": "Change the lock’s color", "rule": "free", "best": 3,
+    "grid": ["wbB", "Wwb", "BW#"],
+    "locks": [{"at": 2}, {"at": 5}],
+    "idea": "Whiten B’s own tile so it can darken the two light pins on the elbow, joining the isolated dark pins for A’s sweep."
+  },
+  {
+    "id": "F02", "name": "Through the narrow neck", "rule": "free", "best": 4,
+    "grid": ["WwbbB", "BWW#w"],
+    "locks": [{"at": 4}, {"at": 3}],
+    "idea": "Whiten both middle tiles to route B’s light sweep left, around the gap. B joins the dark pins on both ends; opening the dark tip first cannot finish."
+  },
+  {
+    "id": "F03", "name": "Down the staircase", "rule": "free", "best": 4,
+    "grid": ["wWBBw", "Bb#W#", "##BW#", "wBW##", "##B##"],
+    "locks": [{"at": 22}, {"at": 4}, {"at": 13}, {"at": 3}],
+    "idea": "Start at C in the middle, not at either tip. It connects the upper pins to D’s sweep; B then sends that group back down to the far end for A."
+  },
+  {
+    "id": "F04", "name": "Clear the gate first", "rule": "free", "best": 5,
+    "grid": ["WwBWB", "BWwB#", "##BW#", "#Www#"],
+    "locks": [{"at": 17}, {"at": 16}, {"at": 4}],
+    "idea": "Darken A and its upper approach so A can whiten the dark pins that cut the center. Then B can darken through the cleared gate and C can sweep back."
+  },
+  {
+    "id": "F05", "name": "The long way around", "rule": "free", "best": 9,
+    "grid": ["BWBBW", "WBBWW", "BWwWB", "wWWWw", "wwwwB"],
+    "locks": [{"at": 13}, {"at": 19}, {"at": 9}],
+    "idea": "Build a dark U along the lower rim so B can clear both sides at once. A uses the newly white rim to combine the pinned regions for C."
   }
 ]

@@ -10,6 +10,7 @@
   let elapsed = 0, startedAt = null, tick, notice = 0, clearNote;
   const scores = ['difficulty', 'interestingness'];
   const cache = {};
+  const lab = document.body.hasAttribute('data-lab');
   const level = (id) => (cache[id] = cache[id] || fetch('levels/' + id + '.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error('levels/' + id + '.json is missing'); return r.json(); }));
   const idOf = (k) => index.levels[places[k]];
   const title = (k) => places[k][0] + +places[k].slice(1);
@@ -83,6 +84,7 @@
     changed(p) {
       $('undo').disabled = !p.hist.length;
       $('count').textContent = 'Moves ' + p.hist.length + ' · best ' + p.L.best;
+      if (lab) LOCK.labView.controls($('labLocks'), p);
       const won = p.won(), id = idOf(li);
       if (won) stopTime();
       else if (ready) startTime();
@@ -101,6 +103,7 @@
     showScores();
     clearFeedbackNote();
     $('undo').disabled = $('reset').disabled = true;
+    $('labLocks').hidden = true;
   }
   function menu() { leaveLevel(); li = -1; nav(); show('menu'); if (location.hash) window.history.replaceState(null, '', location.pathname + location.search); }
   function nav() {
@@ -130,9 +133,15 @@
       return;
     }
     if (current !== opening) return;
-    const L = LOCK.parse(JSON.parse(JSON.stringify(lv)));
-    $('rules').innerHTML = LOCK.rulesFor(L).map((t) => '<li>' + t + '</li>').join('');
-    $('rulesBox').hidden = !first || !!done[idOf(k)];
+    const L = lab ? LOCK.labView.parse(lv) : LOCK.parse(JSON.parse(JSON.stringify(lv)));
+    const rules = lab ? LOCK.labView.rules(L.lab) : LOCK.rulesFor(L);
+    $('rules').replaceChildren(...rules.map(t => {
+      const item = document.createElement('li');
+      item.textContent = t;
+      return item;
+    }));
+    $('rulesBox').hidden = !lab && (!first || !!done[idOf(k)]);
+    if (lab) $('title').title += ' · ' + lv.name;
     const fit = Math.floor(Math.min((innerWidth - 24) / L.cols, (innerHeight - 268) / L.rows, 110));
     player.load(L, { enter: true, cell: Math.max(fit, 36) });
     $('board').dataset.k = places[k]; $('board').classList.remove('out');
@@ -168,11 +177,30 @@
     else if (e.key === 'ArrowRight' && places[li + 1]) open(li + 1);
   });
   function route() { const k = places.indexOf(location.hash.slice(1)); if (k >= 0) { if (k !== li) open(k); } else menu(); }
-  fetch('levels/index.json', { cache: 'no-cache' }).then((r) => r.json()).then((ix) => {
-    index = ix; places = Object.keys(ix.levels).sort();
+  const get = async (url) => {
+    const r = await fetch(url, { cache: 'no-cache' });
+    if (!r.ok) throw new Error(url + ' is missing');
+    return r.json();
+  };
+  const labIndex = async () => {
+    await import('./lab-engine.js');
+    await import('./lab-view.js');
+    const chapters = {}, levels = {};
+    for (const lv of await get('lab-levels.json')) {
+      const id = 'lab-' + lv.id.toLowerCase();
+      chapters[lv.id[0]] = LOCK.labView.name(lv.rule);
+      levels[lv.id] = id;
+      cache[id] = Promise.resolve(lv);
+    }
+    document.querySelector('.brand').textContent += ' · Rules Lab';
+    return { chapters, levels };
+  };
+  (lab ? labIndex() : get('levels/index.json')).then((ix) => {
+    index = ix; places = Object.keys(ix.levels);
+    if (!lab) places.sort();
     // progress saved by the older version was kept by position; carry it over once
     const old = JSON.parse(store.getItem('lock.done') || 'null');
-    if (old && !store.getItem('lock.solved')) { for (const k in old) if (places[k]) done[idOf(k)] = old[k]; store.setItem('lock.solved', JSON.stringify(done)); }
+    if (!lab && old && !store.getItem('lock.solved')) { for (const k in old) if (places[k]) done[idOf(k)] = old[k]; store.setItem('lock.solved', JSON.stringify(done)); }
     window.addEventListener('hashchange', route);
     route();
   }).catch(() => { $('nav').innerHTML = '<p class="cname">The levels could not be loaded. Start the game with <b>node tools/server.js</b> and open http://localhost:8080/ (a page opened straight from a folder cannot read the level files).</p>'; });

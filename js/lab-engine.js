@@ -11,6 +11,7 @@
     shift: 'Moving locks',
     share: 'Conflicting claims',
     cross: 'Neighbor flips',
+    free: 'Free hands',
   };
 
   function board(level) {
@@ -47,6 +48,7 @@
   }
 
   function held(b, s) {
+    if (b.rule === 'free') return 0;
     return b.locks.reduce((mask, _, k) => s.closed & bit(k) ? mask | group(b, s, k) : mask, 0);
   }
 

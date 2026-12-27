@@ -108,7 +108,7 @@ These figures are a stand-in for difficulty. No level has been timed with human 
 ## Experimental Rules Lab
 
 Run `node tools/server.js --lab 8081` and open <http://localhost:8081/>.
-This opens a separate 12-level playtest with its own timer and ratings. The lab
+This opens the lab chapters in the original game interface, with its own timer and ratings. The lab
 server defaults to `lab-reports.jsonl`; set `REPORT_FILE` to use a different
 file. Do not point it at the campaign's report file.
 

@@ -26,7 +26,8 @@
       for (let i = 0; i < L.n; i++) {
         const k = L.lockOf[i];
         let inner = tile() + LOCK.blocks.map((b) => (b.deco ? b.deco(L, i) : '')).join('');
-        if (k >= 0) inner += '<span class="padlock">' + (LOCK.blocks.map((b) => (b.pad ? b.pad(L, k) : '')).find(Boolean) || PAD) + '<span class="num"></span>' + LOCK.blocks.map((b) => (b.badge ? b.badge(L, k) : '')).join('') + '</span>';
+        if (L.lab) inner += LOCK.labView.tile(PAD);
+        else if (k >= 0) inner += '<span class="padlock">' + (LOCK.blocks.map((b) => (b.pad ? b.pad(L, k) : '')).find(Boolean) || PAD) + '<span class="num"></span>' + LOCK.blocks.map((b) => (b.badge ? b.badge(L, k) : '')).join('') + '</span>';
         h += '<div class="cell" data-i="' + i + '" style="--in:' + (((i / L.cols) | 0) + i % L.cols) * 40 + 'ms">' + inner + '</div>';
       }
       board.innerHTML = h + '</div>';
@@ -43,12 +44,14 @@
     }
     // from: the cell the change starts at, -1 for no animation, -2 for the retry sweep
     p.render = function (from) {
-      const L = p.L, st = p.st, held = LOCK.held(L, st), d = dist(from), popped = [];
+      const L = p.L, st = p.st, lab = L.lab && LOCK.labView;
+      const held = (lab || LOCK).held(L.lab || L, st), d = dist(from), popped = [];
       for (let i = 0; i < L.n; i++) {
         const k = L.lockOf[i], closed = k >= 0 && LOCK.closed(st, k), el = p.cells[i];
         let cls = 'cell';
         for (const b of LOCK.blocks) { const c = b.cls && b.cls(L, st, i); if (c) cls += ' ' + c; }
-        if ((L.cell >> i) & 1) {
+        if (lab) cls += lab.decorate(L.lab, st, i, held, el);
+        else if ((L.cell >> i) & 1) {
           if (!((st.col >> i) & 1)) cls += ' white'; // shown inverted: the level data's "black" is drawn white, so the goal reads "all white"
           if ((held >> i) & 1) cls += ' locked';
           if (closed) cls += ' lock';
@@ -72,36 +75,38 @@
       if (on.changed) on.changed(p);
     };
     p.load = function (level, opts = {}) {
-      p.L = LOCK.parse(level); p.st = LOCK.start(p.L); p.hist = []; lastTap = [-1, 0];
+      p.L = LOCK.parse(level); p.st = p.L.lab?.start || LOCK.start(p.L); p.hist = []; lastTap = [-1, 0];
       build({ enter: !!opts.enter, cell: opts.cell || 96 }); p.render(-1);
     };
-    p.won = () => LOCK.won(p.L, p.st);
+    p.won = () => p.L.lab ? LOCK.labView.won(p.L.lab, p.st) : LOCK.won(p.L, p.st);
     const say = (t) => { if (on.say && !p.won()) on.say(t); };
     p.shake = (i) => { const el = p.cells[i]; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); };
     // a move given by the solver; false when the rules do not allow it
     p.move = function ([what, x]) {
-      const L = p.L, i = what === 'open' ? L.lockAt[x] : x;
-      const ns = what === 'open' ? LOCK.open(L, p.st, x) : LOCK.canFlip(L, p.st, x, LOCK.held(L, p.st)) ? LOCK.flip(L, p.st, x) : null;
+      const L = p.L, lab = L.lab && LOCK.labView;
+      const i = what === 'open' ? (lab ? lab.anchor(L.lab.locks[x], p.st) : L.lockAt[x]) : x;
+      const ns = lab ? lab.move(L.lab, p.st, what === 'open' ? 'lock' : 'flip', x) :
+        what === 'open' ? LOCK.open(L, p.st, x) : LOCK.canFlip(L, p.st, x, LOCK.held(L, p.st)) ? LOCK.flip(L, p.st, x) : null;
       if (!ns) return false;
       p.hist.push([p.st, i]); p.st = ns; p.render(i); return true;
     };
     p.tap = function (i) {
       const L = p.L;
       if (p.won()) return;
-      const k = L.lockOf[i], now = Date.now();
-      if (k >= 0 && LOCK.closed(p.st, k)) {
-        if (lastTap[0] !== i || now - lastTap[1] > 500) { lastTap = [i, now]; return say('Double-tap the lock to open it.'); }
+      const lab = L.lab && LOCK.labView, k = lab ? lab.lockAt(L.lab, p.st, i) : L.lockOf[i], now = Date.now();
+      if (k >= 0 && (lab || LOCK.closed(p.st, k))) {
+        if (lastTap[0] !== i || now - lastTap[1] > 500) { lastTap = [i, now]; return say(lab ? lab.lockHint(p.st, k) : 'Double-tap the lock to open it.'); }
         lastTap = [-1, 0];
-        if (!p.move(['open', k])) { p.shake(i); say(LOCK.blocked(L, p.st, k)); }
+        if (!p.move(['open', k])) { p.shake(i); say(lab ? 'The lock’s claims are not met.' : LOCK.blocked(L, p.st, k)); }
         return;
       }
       lastTap = [-1, 0];
-      const why = LOCK.whyNot(L, p.st, i, LOCK.held(L, p.st));
+      const why = lab ? lab.flipHint(L.lab, p.st, i) : LOCK.whyNot(L, p.st, i, LOCK.held(L, p.st));
       if (why) { if (why !== ' ') { say(why); p.shake(i); } return; }
       p.move(['flip', i]);
     };
     p.undo = () => { if (p.hist.length) { const h = p.hist.pop(); p.st = h[0]; p.render(h[1]); } };
-    p.reset = () => { if (p.hist.length) { p.st = LOCK.start(p.L); p.hist = []; p.render(-2); } };
+    p.reset = () => { if (p.hist.length) { p.st = p.L.lab?.start || LOCK.start(p.L); p.hist = []; p.render(-2); } };
     board.addEventListener('click', (e) => { const c = e.target.closest('.cell'); if (c && on.tap) on.tap(+c.dataset.i, e); });
     return p;
   };

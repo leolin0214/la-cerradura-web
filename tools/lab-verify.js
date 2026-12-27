@@ -54,11 +54,40 @@ function odds(G, budget) {
   return prev[0];
 }
 
+function viableOpenings(G) {
+  const predecessors = G.states.map(() => []);
+  for (const [from, edges] of G.edges.entries()) {
+    for (const e of edges) predecessors[e.to].push(from);
+  }
+  const queue = [...G.winners], canWin = new Set(queue);
+  for (const h of queue) {
+    for (const from of predecessors[h]) {
+      if (!canWin.has(from)) { canWin.add(from); queue.push(from); }
+    }
+  }
+  const setup = new Set([0]), first = new Set();
+  for (const h of setup) {
+    for (const e of G.edges[h]) {
+      if (e.type === 'flip') setup.add(e.to);
+      else if (canWin.has(e.to)) first.add(String.fromCharCode(65 + e.i));
+    }
+  }
+  const minOpenings = lab.pop(G.states[0].closed) - Math.max(...G.winners.map(h => lab.pop(G.states[h].closed)));
+  return { first: [...first].sort(), minOpenings };
+}
+
 function verify(level) {
   assert(lab.names[level.rule], level.id);
   assert(level.grid.every(r => r.length === level.grid[0].length && /^[bwBWSs#]+$/.test(r)), level.id);
   assert(level.locks.length && level.locks.length <= 5, level.id);
   const b = lab.board(level), ids = new Set();
+  if (level.rule === 'free') {
+    assert(b.h <= 5 && b.w <= 5 && (b.start.dark & b.pins), level.id);
+    assert.equal(lab.held(b, b.start), 0, level.id);
+    for (const [i, c] of [...b.cells].entries()) {
+      assert.equal(Boolean(lab.move(b, b.start, 'flip', i)), /[bw]/.test(c), level.id);
+    }
+  }
   for (const [k, l] of b.locks.entries()) {
     assert(Number.isInteger(l.at) && (b.active & lab.bit(l.at)) && !ids.has(l.at), level.id);
     ids.add(l.at);
@@ -84,8 +113,13 @@ function verify(level) {
     assert(s, level.id);
   }
   assert(lab.won(b, s), level.id);
+  const route = level.rule === 'free' ? viableOpenings(G) : {};
+  if (level.rule === 'free') {
+    assert(route.minOpenings >= 2 && route.first.length < b.locks.length, level.id);
+    assert.equal(route.minOpenings, b.locks.length, level.id);
+  }
   return { id: level.id, rule: level.rule, size: b.h + '×' + b.w, best: G.path.length, path: G.path, states: G.states.length,
-    greedy: greedy(G), backward: backward(b, G, 4 * G.path.length), randomBest: odds(G, G.path.length), random: odds(G, 4 * G.path.length) };
+    greedy: greedy(G), backward: backward(b, G, 4 * G.path.length), randomBest: odds(G, G.path.length), random: odds(G, 4 * G.path.length), ...route };
 }
 
 if (require.main === module) {
@@ -93,7 +127,8 @@ if (require.main === module) {
   for (const l of levels) { assert(!ids.has(l.id)); ids.add(l.id); }
   for (const rule of Object.keys(lab.names)) {
     const family = levels.filter(l => l.rule === rule);
-    assert(family.length >= 3 && family.length <= 4);
+    const min = rule === 'free' ? 4 : 3;
+    assert(family.length >= min && family.length <= min + 1, rule);
     assert(family.every((l, i) => !i || l.best >= family[i - 1].best), rule);
   }
   const results = levels.map(verify);
