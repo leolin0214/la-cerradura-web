@@ -59,6 +59,13 @@ with tempfile.TemporaryDirectory() as test_dir:
                     page.locator(f"#{prefix}-{action['i']}").click()
                     if step == 0 and sol['id'] == 'R01':
                         expect(page.locator('#lock-0')).to_have_text('Close A')
+                        page.evaluate("window.addEventListener('hashchange', () => document.body.dataset.hashHandled = 'yes', {once: true})")
+                        page.get_by_role('button', name='R01', exact=True).click()
+                        expect(page.locator('body')).to_have_attribute('data-hash-handled', 'yes')
+                        expect(page.locator('#lock-0')).to_have_text('Close A')
+                        expect(page.locator('#undo')).to_be_enabled()
+                        expect(page.locator('#moves')).to_have_text("1 moves · Best 3")
+                        expect(page.locator('#timer')).to_have_text('0:01')
                     if step == 0 and sol['id'] == 'M01':
                         expect(page.locator('#tile-8')).to_have_text('B')
                         expect(page.locator('#tile-11')).to_have_text('')
@@ -78,7 +85,7 @@ with tempfile.TemporaryDirectory() as test_dir:
                 expect(page.locator('#timer')).to_have_text('0:00')
             assert not errors, errors
             browser.close()
-            print(f"{len(solutions)} lab levels played at best; timer, undo/reset, campaign report rejection and lab report readback OK; page errors: {errors}")
+            print(f"{len(solutions)} lab levels played at best; same-level progress, timer, undo/reset, campaign report rejection and lab report readback OK; page errors: {errors}")
     finally:
         server.terminate()
         server.wait()

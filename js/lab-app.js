@@ -135,7 +135,10 @@
     return r.json();
   }).then(data => {
     levels = data;
-    const fromHash = () => load(levels.find(l => '#' + l.id === location.hash) || levels[0]);
+    const fromHash = () => {
+      const level = levels.find(l => '#' + l.id === location.hash) || levels[0];
+      if (level.id !== b?.id) load(level);
+    };
     window.addEventListener('hashchange', fromHash);
     fromHash();
     setInterval(drawTime, 200);
