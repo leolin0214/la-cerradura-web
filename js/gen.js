@@ -19,8 +19,11 @@
     return { rnd, ri, between: ([a, b]) => a + ri(b - a + 1), shuffle: (a) => { for (let i = a.length - 1; i > 0; i--) { const j = ri(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; } };
   };
 
-  // the recipe used for level j (0-9) of chapter ch (0-9) of the 100 built-in levels
+  LOCK.RECIPE_CHAPTERS = 'ABCEFGHIJ';
+  // the recipe used for level j (0-9) of chapter ch (0 for A, 1 for B, etc.)
   LOCK.recipe = function (ch, j) {
+    const chapter = String.fromCharCode(65 + ch);
+    if (!LOCK.RECIPE_CHAPTERS.includes(chapter)) throw new Error('No recipe for chapter ' + chapter);
     const sizes = ch === 0 ? [[3, 3], [3, 4], [4, 4], [4, 4], [4, 5], [4, 5], [5, 5], [5, 5], [5, 6], [5, 6]]
       : ch === 9 ? [[5, 5], [5, 5], [5, 6], [5, 6], [5, 6], [5, 6], [5, 6], [5, 6], [5, 6], [5, 6]]
       : [[3, 4], [4, 4], [4, 5], [4, 5], [5, 5], [5, 5], [5, 6], [5, 6], [5, 6], [5, 6]];
@@ -30,27 +33,25 @@
       free: [Math.round(n * 0.18), Math.round(n * 0.3)] };
     const B = { wall: n < 20 ? 0 : n < 25 ? [0, 2] : n < 30 ? [1, 3] : [1, 4] };
     if (ch === 0 && j === 0) Object.assign(S, { locks: [1, 1], free: [8, 8], easy: 1 });
-    Object.assign(B, [
-      {},
-      { count: 1 + (j > 2) + (j > 6) },
-      { bridge: [1, 1 + (j / 3 | 0)], count: +(j > 4) },
-      { crack: [2, 2 + (j / 2 | 0)], count: +(j > 3), bridge: j > 6 ? [1, 2] : 0 },
-      { twin: [1, 1 + (j / 4 | 0)], count: +(j > 4), crack: j > 6 ? [1, 3] : 0 },
-      { double: 1 + (j > 6), bridge: j > 3 ? [1, 2] : 0, count: +(j > 7) },
-      { blast: 1 + (j > 6), twin: j > 3 ? [1, 2] : 0, count: +(j > 7) },
-      { tunnel: [1, 1 + (j > 4)], crack: j > 3 ? [1, 3] : 0, double: +(j > 6) },
-      { shade: 1 + (j > 5), blast: +(j > 3), bridge: j > 6 ? [1, 2] : 0 },
-      [{ count: 1, bridge: [1, 2] }, { crack: [2, 3], twin: [1, 1] }, { double: 1, tunnel: [1, 1] }, { blast: 1, shade: 1 },
-        { count: 2, crack: [2, 4], tunnel: [1, 1] }, { twin: [1, 2], double: 1, bridge: [1, 2] }, { blast: 1, crack: [2, 4], count: 1 },
-        { shade: 1, tunnel: [1, 2], twin: [1, 2] }, { double: 1, blast: 1, bridge: [1, 2], crack: [2, 3] },
-        { shade: 1, double: 1, tunnel: [1, 1], twin: [1, 1], count: 1, crack: [1, 2] }][j],
-    ][ch]);
+    Object.assign(B, {
+      A: {},
+      B: { count: 1 + (j > 2) + (j > 6) },
+      C: { bridge: [1, 1 + (j / 3 | 0)], count: +(j > 4) },
+      E: { twin: [1, 1 + (j / 4 | 0)], count: +(j > 4) },
+      F: { double: 1 + (j > 6), bridge: j > 3 ? [1, 2] : 0, count: +(j > 7) },
+      G: { blast: 1 + (j > 6), twin: j > 3 ? [1, 2] : 0, count: +(j > 7) },
+      H: { tunnel: [1, 1 + (j > 4)], double: +(j > 6) },
+      I: { shade: 1 + (j > 5), blast: +(j > 3), bridge: j > 6 ? [1, 2] : 0 },
+      J: [{ count: 1, bridge: [1, 2] }, { twin: [1, 1] }, { double: 1, tunnel: [1, 1] }, { blast: 1, shade: 1 },
+        { count: 2, tunnel: [1, 1] }, { twin: [1, 2], double: 1, bridge: [1, 2] }, { blast: 1, count: 1 },
+        { shade: 1, tunnel: [1, 2], twin: [1, 2] }, { double: 1, blast: 1, bridge: [1, 2] },
+        { shade: 1, double: 1, tunnel: [1, 1], twin: [1, 1], count: 1 }][j],
+    }[chapter]);
     S.blocks = {}; for (const k in B) if (B[k]) S.blocks[k] = B[k];
     if (j === 0 && ch) S.easy = 1;
-    if (S.blocks.crack) S.free = [S.free[0] - 1, S.free[1] - 2];
     if (ch === 8 && j < 2) Object.assign(S, { r: 4, c: 4 + j, locks: [2, 2] });   // a shade lock needs a second lock to recolor it
     // boards with many kinds of block have far more positions, so they get fewer free cells
-    const kinds = ['crack', 'twin', 'tunnel', 'double'].filter((k) => S.blocks[k]).length;
+    const kinds = ['twin', 'tunnel', 'double'].filter((k) => S.blocks[k]).length;
     if (kinds >= 2 && n >= 25) S.free = [Math.max(2, S.free[0] - 2 * kinds + 1), Math.max(3, S.free[1] - 2 * kinds)];
     return LOCK.fitRecipe(S);
   };

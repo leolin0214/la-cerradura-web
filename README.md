@@ -1,6 +1,6 @@
 # La Cerradura
 
-A grid puzzle in 100 levels. Start it with `node tools/server.js` (see Run below).
+A grid puzzle in 90 levels. Start it with `node tools/server.js` (see Run below).
 
 ## Rules
 
@@ -11,20 +11,19 @@ A grid puzzle in 100 levels. Start it with `node tools/server.js` (see Run below
 
 ## Blocks
 
-Ten chapters of ten levels. Each chapter adds one block and keeps using the earlier ones.
+Nine chapters of ten levels. Each chapter introduces a block or mixes earlier ones.
 
 | Chapter | Levels | New block |
 |---|---|---|
-| A. Locks and pins | 1–10 | Pinned cell: never flips by hand, only when a lock opens |
-| B. Counting locks | 11–20 | Lock with a number: opens only when its group has exactly that many cells |
-| C. Bridges | 21–30 | Bridge: joins the cells around it into one group whatever their color |
-| D. Cracked cells | 31–40 | Cracked cell: flips by hand once, then it is pinned |
-| E. Twins | 41–50 | Two cells with the same shape: flipping one flips the other; if either is held, neither flips |
-| F. Double locks | 51–60 | Lock marked ×2: must be opened twice, and stays in place after the first time |
-| G. Blast locks | 61–70 | Lock with a spark in its body: opening it also flips every cell touching its group |
-| H. Tunnels | 71–80 | Two cells with the same round hole count as neighbours |
-| I. Shade locks | 81–90 | Lock with a dot: opens only while its own cell has the dot's color |
-| J. Finale | 91–100 | Mixes of all of the above |
+| A. Locks and pins | A01–A10 | Pinned cell: never flips by hand, only when a lock opens |
+| B. Counting locks | B01–B10 | Lock with a number: opens only when its group has exactly that many cells |
+| C. Bridges | C01–C10 | Bridge: joins the cells around it into one group whatever their color |
+| E. Twins | E01–E10 | Two cells with the same shape: flipping one flips the other; if either is held, neither flips |
+| F. Double locks | F01–F10 | Lock marked ×2: must be opened twice, and stays in place after the first time |
+| G. Blast locks | G01–G10 | Lock with a spark in its body: opening it also flips every cell touching its group |
+| H. Tunnels | H01–H10 | Two cells with the same round hole count as neighbours |
+| I. Shade locks | I01–I10 | Lock with a dot: opens only while its own cell has the dot's color |
+| J. Finale | J01–J10 | Mixes of all of the above |
 
 ## Run
 
@@ -54,7 +53,7 @@ the levels players see: edit with `--admin`, commit the level files, push to `ma
 To reorder levels, edit the places in `index.json`; the level files and ids stay as they are. A level file with no
 place is a spare: kept, checked by the verifier, not in the game. Saved progress is kept by id.
 
-In the data `b`, `B`, `x` are drawn white and `w`, `W`, `y` black; a solved level is all `b`.
+In the data `b` and `B` are drawn white, and `w` and `W` black; a solved level has only white colored cells.
 
 ## Editor
 
@@ -77,17 +76,17 @@ list in `js/load.js`; the game, solver, verifier, generator and editor pick it u
 ## Files
 
 - `js/lock.js` – the core rules: cells, locks, groups, and the hooks blocks plug into
-- `js/blocks/*.js` – wall, pin, count, bridge, crack, twin, double, blast, tunnel, shade
+- `js/blocks/*.js` – wall, pin, count, bridge, twin, double, blast, tunnel, shade
 - `js/load.js` – loads the above in order (page, worker and node)
 - `js/solve.js` – explores every position of a level; `LOCK.verify` is the one check used everywhere
-- `js/gen.js` – the generator and the recipes of the 100 places
+- `js/gen.js` – the generator and the built-in level recipes
 - `js/view.js` – draws and plays a level (used by the game and the editor)
 - `js/app.js`, `index.html`, `style.css` – the game
 - `editor/` – the level editor (`index.html`, `editor.js`, `editor.css`, `worker.js`); not part of the published game
 - `tools/server.js` – local server (`--admin` adds the editor); `tools/store.js` – reads and writes the level files
 - `tools/publish.js` – copies the game files into `dist/`
 - `tools/verify.js` – `node tools/verify.js` checks all level files and the index
-- `tools/gen.js` – `node tools/gen.js <A01..J10> [seconds] [seed] [--assign]`
+- `tools/gen.js` – `node tools/gen.js <place> [seconds] [seed] [--assign]` (see chapter table)
 - `tools/e2e.py` – plays every level and exercises the editor in a real browser
 
 ## How levels are chosen

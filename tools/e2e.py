@@ -58,7 +58,7 @@ try:
     tool('twin-a', 3); page.wait_for_selector('#verdict .good')
     tool('count', 5, 20); page.wait_for_selector('#verdict .bad')                    # more cells than the board has
     tool('count', 5, 4); page.wait_for_selector('#verdict .good')
-    tool('wall', 15); tool('bridge', 14); tool('crack', 13); tool('tunnel-P', 12); tool('tunnel-P', 2)
+    tool('wall', 15); tool('bridge', 14); tool('tunnel-P', 12); tool('tunnel-P', 2)
     page.wait_for_selector('#verdict .good')
     page.click('.sizes button[data-s="c+"]'); page.wait_for_selector('#verdict .good'); assert page.locator('#board .cell').count() == 20, 'resize'
     page.click('.sizes button[data-s="c-"]'); page.wait_for_selector('#verdict .good')

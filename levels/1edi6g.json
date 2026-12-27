@@ -1,10 +1,10 @@
 {
   "grid": [
     "BBBBWB",
-    "#WbwxB",
+    "#WbwbB",
     "BbWbWw",
     "bBBWb#",
-    "BWbxyB"
+    "BWbbwB"
   ],
   "mark": [
     "......",
@@ -20,5 +20,5 @@
     "......",
     "......"
   ],
-  "best": 11
+  "best": 9
 }

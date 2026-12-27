@@ -3,7 +3,7 @@
 // The game page asks for the rules only (<script src="js/load.js" data-only="rules">), so the published game
 // does not need solve.js and gen.js.
 (function (g) {
-  const BLOCKS = ['wall', 'pin', 'count', 'bridge', 'crack', 'twin', 'double', 'blast', 'tunnel', 'shade'];
+  const BLOCKS = ['wall', 'pin', 'count', 'bridge', 'twin', 'double', 'blast', 'tunnel', 'shade'];
   const rules = ['lock.js', ...BLOCKS.map((b) => 'blocks/' + b + '.js')], files = [...rules, 'solve.js', 'gen.js'];
   if (typeof module !== 'undefined') {
     for (const f of files) require('./' + f);

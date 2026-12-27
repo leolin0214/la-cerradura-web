@@ -46,7 +46,7 @@
       flips: for (let i = 0; i < n; i++) {
         if (!((can >> i) & 1)) continue;
         for (let v = 0; v < veto.length; v++) if (veto[v](L, col, meta, i, held)) continue flips;
-        add(col ^ L.flipCol[i], meta | L.flipMeta[i], i);
+        add(col ^ L.flipCol[i], meta, i);
       }
       opens: for (let k = 0; k < nl; k++) {
         if (!((meta >> k) & 1)) continue;

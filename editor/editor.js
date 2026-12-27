@@ -187,8 +187,10 @@
     for (const b of genBlocks) { const a = b.gen.amount === 'range' ? pair('g-' + b.id + '0', 'g-' + b.id + '1') : v('g-' + b.id); if (Array.isArray(a) ? a[1] : a) S.blocks[b.id] = a; }
     return S;
   }
-  $('recipe').innerHTML = Array.from({ length: 100 }, (_, k) => { const p = 'ABCDEFGHIJ'[(k / 10) | 0] + String(k % 10 + 1).padStart(2, '0'); return '<option value="' + k + '">' + p + '</option>'; }).join('');
-  $('recipe').onchange = () => recipeForm(LOCK.recipe((+$('recipe').value / 10) | 0, +$('recipe').value % 10));
+  $('recipe').innerHTML = [...LOCK.RECIPE_CHAPTERS].flatMap((c) => Array.from({ length: 10 }, (_, j) => {
+    const p = c + String(j + 1).padStart(2, '0'); return '<option>' + p + '</option>';
+  })).join('');
+  $('recipe').onchange = () => { const p = $('recipe').value; recipeForm(LOCK.recipe(p.charCodeAt(0) - 65, +p.slice(1) - 1)); };
   let searcher = null, seed = Date.now() % 100000;
   function stopSearch() { if (searcher) searcher.terminate(); searcher = null; $('gen').disabled = false; $('stop').disabled = true; }
   $('stop').onclick = () => { stopSearch(); $('genNote').textContent = 'Stopped.'; };

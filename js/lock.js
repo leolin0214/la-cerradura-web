@@ -44,7 +44,6 @@
       L.pass = 0;                                  // bit i: groups run through cell i whatever their color
       L.fixed = 0;                                 // bit i: cell i never flips by hand
       L.flipCol = L.kind.map((_, i) => 1 << i);    // what a hand flip of cell i toggles in col
-      L.flipMeta = new Array(L.n).fill(0);         // and what it sets in meta
       L.meta0 = 0;                                 // block bits that are set at the start
       L.bits = LOCK.MAX_LOCKS;
       L.reserve = (count) => { const at = L.bits; L.bits += count; return at; };
@@ -72,7 +71,7 @@
       const L = LOCK.parse(JSON.parse(JSON.stringify({ grid: lv.grid, mark: lv.mark, extra: lv.extra })));
       if (L.lockAt.length > LOCK.MAX_LOCKS) bad.push('A level can have at most ' + LOCK.MAX_LOCKS + ' locks.');
       if (L.lockAt.some((i) => !((L.cell >> i) & 1))) bad.push('A lock must sit on a colored cell.');
-      if (L.bits > LOCK.MAX_META) bad.push('Too many cracked cells and double locks together (at most ' + (LOCK.MAX_META - LOCK.MAX_LOCKS) + ').');
+      if (L.bits > LOCK.MAX_META) bad.push('Too many blocks that need extra state.');
       L.extras.forEach((ch, i) => { if (ch !== '.' && !LOCK.blocks.some((b) => b.owns && b.owns(L, i))) bad.push('The mark "' + ch + '" in row ' + (((i / L.cols) | 0) + 1) + ', column ' + (i % L.cols + 1) + ' does not belong on that cell.'); });
       for (const b of LOCK.blocks) if (b.check) b.check(L, bad);
       return bad;
@@ -103,7 +102,7 @@
       return (L.fixed >> i) & 1 ? 'This cell is pinned.' : '';
     },
     canFlip: (L, st, i, held) => !LOCK.whyNot(L, st, i, held),
-    flip: (L, st, i) => ({ col: st.col ^ L.flipCol[i], meta: st.meta | L.flipMeta[i] }),
+    flip: (L, st, i) => ({ col: st.col ^ L.flipCol[i], meta: st.meta }),
     // '' when lock k can open now, else the reason ('gone' when it is already open)
     blocked(L, st, k, gr) {
       if (!((st.meta >> k) & 1)) return 'gone';
