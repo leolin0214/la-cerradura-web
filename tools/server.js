@@ -8,12 +8,13 @@
 //   PUT    /editor/api/index           save the index
 const http = require('http'), fs = require('fs'), path = require('path');
 const LOCK = require('../js/load.js'), store = require('./store.js');
-const args = process.argv.slice(2), admin = args.includes('--admin');
+const args = process.argv.slice(2), admin = args.includes('--admin'), lab = args.includes('--lab');
 const root = path.join(__dirname, '..'), port = +args.find((a) => /^\d+$/.test(a)) || +process.env.PORT || 8080;
-const reportFile = process.env.REPORT_FILE || path.join(root, 'reports.jsonl');
+const reportFile = process.env.REPORT_FILE || path.join(root, lab ? 'lab-reports.jsonl' : 'reports.jsonl');
+const labReportIds = lab ? new Map(require('../lab-levels.json').map(({ id }) => [id, 'lab-' + id.toLowerCase()])) : null;
 const MAX_REPORT_BYTES = 1024 * 1024;
 // what may be read: the game's files, and the editor's with --admin
-const open = (url) => /^\/(index\.html|style\.css|js\/[\w/-]+\.js|levels\/[\w-]+\.json)$/.test(url) || (admin && /^\/editor\/[\w-]+\.(html|js|css)$/.test(url));
+const open = (url) => (lab && url === '/lab-levels.json') || /^\/(index\.html|style\.css|js\/[\w/-]+\.js|levels\/[\w-]+\.json)$/.test(url) || (admin && /^\/editor\/[\w-]+\.(html|js|css)$/.test(url));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png' };
 const send = (res, code, body, type) => { res.writeHead(code, { 'Content-Type': type || 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body)); };
 const body = (req) => new Promise((ok, fail) => {
@@ -49,6 +50,9 @@ async function addReport(req, res) {
     return send(res, 400, { error: 'Expected a level string, integer difficulty from 1 to 10, and integer interestingness from -10 to 10.' });
   }
   const { level, difficulty, interestingness } = input, report = { level, difficulty, interestingness };
+  if (labReportIds && (!labReportIds.has(level) || labReportIds.get(level) !== input.id)) {
+    return send(res, 400, { error: 'Expected a valid lab level and matching id.' });
+  }
   for (const key of ['id', 'time', 'at']) if (typeof input[key] === 'string') report[key] = input[key];
   for (const key of ['timeMs', 'moves', 'best']) if (Number.isSafeInteger(input[key]) && input[key] >= 0) report[key] = input[key];
   if (typeof input.solved === 'boolean') report.solved = input.solved;
@@ -97,5 +101,8 @@ http.createServer((req, res) => {
   if (url.endsWith('/')) url += 'index.html';
   const file = path.join(root, url);
   if (req.method !== 'GET' || !open(url) || !fs.existsSync(file)) return send(res, 404, 'Not found', 'text/plain');
+  if (lab && url === '/index.html') {
+    return send(res, 200, fs.readFileSync(file, 'utf8').replace('<body>', '<body data-lab>'), TYPES['.html']);
+  }
   send(res, 200, fs.readFileSync(file), TYPES[path.extname(file)] || 'application/octet-stream');
 }).listen(port, admin ? '127.0.0.1' : process.env.HOST || '127.0.0.1', () => console.log(`La Cerradura: http://localhost:${port}/` + (admin ? `   editor: http://localhost:${port}/editor/` : '   (game only; add --admin for the editor)') + '   (Ctrl+C to stop)'));

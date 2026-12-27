@@ -104,3 +104,25 @@ four or more kinds of block, three of them must pass that test. Among the boards
 positions. Inside a chapter the levels are sorted by that score; the first level of each chapter is a gentle opener.
 
 These figures are a stand-in for difficulty. No level has been timed with human players.
+
+## Experimental Rules Lab
+
+Run `node tools/server.js --lab 8081` and open <http://localhost:8081/>.
+This opens the lab chapters in the original game interface, with its own timer and ratings. The lab
+server defaults to `lab-reports.jsonl`; set `REPORT_FILE` to use a different
+file. Do not point it at the campaign's report file.
+
+Chapter G uses Free hands with bridges, counted locks and twins. Locks hold
+nothing, so any unpinned tile can be flipped by hand, including lock tiles.
+Open locks with the buttons below the board. Pins change only through lock
+openings; both hand flips and lock openings count toward best.
+
+`node tools/lab-verify.js` proves and replays each shortest solution and compares
+three baseline strategies. Its `--json` output includes solution actions and exact
+uniform-random win probabilities at the best move count and at four times best.
+For chapter G it also lists the only winning lock order and the best result
+after disabling each block in isolation (`null` means no solution).
+Greedy maximizes immediate light tiles, with ties resolved in its favor. The
+backward heuristic saves the closed lock with greatest current dark coverage
+(weighting pins twice), and prepares the rest of the board; it is not a solver.
+`python3 tools/lab-e2e.py` tests the lab in Chromium using an isolated report file.

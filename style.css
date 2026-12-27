@@ -94,5 +94,16 @@ body { font-family: "Lexend Deca", system-ui, sans-serif; font-weight: 300; colo
 #rulesBox { position: fixed; right: 18px; top: 62px; width: min(340px, calc(100% - 36px)); padding: 14px 18px; border-radius: 6px;
   background: var(--bg); border: 3px solid var(--wb); box-shadow: 0 6px 20px rgba(0,0,0,.12); font-size: 13.5px; line-height: 1.5; animation: fade .25s ease both; user-select: text; }
 #rulesBox ul { margin: 0; padding-left: 18px; } #rulesBox li { margin: 4px 0; }
+[data-lab] .cell.pin.lock .stripes { opacity: .65; }
+.labUnlatched svg { opacity: .42; transform: rotate(-20deg); }
+.labMark { position: absolute; left: 0; right: 0; bottom: 17%; text-align: center; pointer-events: none;
+  color: var(--bi); font-size: calc(var(--cell) * .15); font-weight: 500; }
+.cell.white .labMark { color: var(--wi); }
+#labLocks:not([hidden]) { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+#labLocks button { font: inherit; font-size: 12px; padding: 4px 8px; border: 2px solid var(--wb);
+  border-radius: 5px; background: var(--wf); color: var(--wi); cursor: pointer; }
+#labLocks button:hover:not(:disabled) { border-color: var(--wx); }
+#labLocks button:disabled { opacity: .4; cursor: default; }
 @media (max-width: 900px) { #rulesBox { position: static; margin: 0 auto 24px; } }
+@media (max-width: 1279px) { [data-lab] #rulesBox { position: static; margin: 0 auto 24px; } }
 @media (prefers-reduced-motion: reduce) { :root { --t: 0s; --step: 0ms; } .cell.pop .tile, .view, .cell { animation: none; } }
