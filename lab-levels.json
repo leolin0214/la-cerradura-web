@@ -1,0 +1,74 @@
+[
+  {
+    "id": "R01", "name": "Catch the returning color", "rule": "latch", "best": 3,
+    "grid": ["B#w", "www"],
+    "locks": [{"at": 2}],
+    "idea": "Open on light to join the dark pin, then close and reopen to sweep back."
+  },
+  {
+    "id": "R02", "name": "Two joins", "rule": "latch", "best": 5,
+    "grid": ["wWwb", "wWB#", "W#ww", "b#w#"],
+    "locks": [{"at": 14}],
+    "idea": "Clear the isolated lower tile and darken the top connector so the returning sweep reaches the pinned pocket."
+  },
+  {
+    "id": "R03", "name": "Around the divider", "rule": "latch", "best": 6,
+    "grid": ["wb#B", "Bw#W", "wBww"],
+    "locks": [{"at": 5}, {"at": 0}],
+    "idea": "Reuse A to pull in alternating bands around the wall, then let B finish rather than spending another close action."
+  },
+  {
+    "id": "M01", "name": "Change ends", "rule": "shift", "best": 2,
+    "grid": ["wwWw", "bWbW", "b#bb", "Bw##"],
+    "locks": [{"at": 6}, {"at": 11, "shift": {"by": 0, "to": 8}}],
+    "idea": "Open A on one side so B can leave it and reach the dark pinned arm on the other."
+  },
+  {
+    "id": "M02", "name": "Prepare the landing", "rule": "shift", "best": 4,
+    "grid": ["#bwBw", "#wbBw", "WwWb#"],
+    "locks": [{"at": 4}, {"at": 2, "shift": {"by": 0, "to": 11}}],
+    "idea": "Shape the bridge and the landing before A opens; otherwise B arrives on the wrong side of the color boundary."
+  },
+  {
+    "id": "M03", "name": "The long way back", "rule": "shift", "best": 6,
+    "grid": ["wwBw", "wWb#", "w#Bw"],
+    "locks": [{"at": 3}, {"at": 11, "shift": {"by": 0, "to": 8}}],
+    "idea": "Lay a dark route down the outside before activating the move, to connect B's new anchor to both pins."
+  },
+  {
+    "id": "S01", "name": "Pass the claim", "rule": "share", "best": 2,
+    "grid": ["bsb", "wbw"],
+    "locks": [{"at": 4, "claims": [[1, false]]}, {"at": 0, "claims": [[1, true]]}],
+    "idea": "Give the light claimant the tile first; its flip makes the opposing claimant legal."
+  },
+  {
+    "id": "S02", "name": "Opposite pair", "rule": "share", "best": 5,
+    "grid": ["wSw", "bwb", "wws"],
+    "locks": [{"at": 3, "claims": [[8, true], [1, false]]}, {"at": 5, "claims": [[8, false], [1, true]]}, {"at": 7}],
+    "idea": "Darken both upper corners so B can trade both claims to A without leaving the finisher an isolated dark pin."
+  },
+  {
+    "id": "S03", "name": "Two keys for one lock", "rule": "share", "best": 6,
+    "grid": ["wwsb", "b#Sw", "wwbw"],
+    "locks": [{"at": 1, "claims": [[2, true]]}, {"at": 4, "claims": [[6, false]]}, {"at": 3, "claims": [[2, false], [6, true]]}],
+    "idea": "Use C to unlock opposite claims on two sides; prepare the lower route first so B can sweep it without undoing A's prerequisite."
+  },
+  {
+    "id": "N01", "name": "The edge cross", "rule": "cross", "best": 2,
+    "grid": ["bww", "wbw", "bww"],
+    "locks": [{"at": 3}],
+    "idea": "Darken the middle-left tile with the lock so the four dark cells form exactly one edge cross."
+  },
+  {
+    "id": "N02", "name": "Use the corner twice", "rule": "cross", "best": 4,
+    "grid": ["wwww", "bbww", "wwbw"],
+    "locks": [{"at": 8}],
+    "idea": "Use the upper-left cross to change the lock's group; use that cross again afterward to cancel its side effects."
+  },
+  {
+    "id": "N03", "name": "Between two openings", "rule": "cross", "best": 7,
+    "grid": ["wbww", "wbwb", "bwww"],
+    "locks": [{"at": 4}, {"at": 9}],
+    "idea": "Open the lower lock first to free the right side for reshaping, then overlap crosses before the final opening and cleanup."
+  }
+]

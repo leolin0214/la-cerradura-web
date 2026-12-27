@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rules Lab · La Cerradura</title>
+<link rel="stylesheet" href="lab.css">
+<script defer src="js/lab-engine.js"></script>
+<script defer src="js/lab-app.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">LA CERRADURA / EXPERIMENTS</p>
+    <h1>Rules Lab</h1>
+    <p>Four ways to change how a lock puzzle works. Try them and rate what made you think.</p>
+  </header>
+  <nav id="variants" aria-label="Rule variants"></nav>
+  <section class="play" aria-labelledby="title">
+    <article class="rule">
+      <p class="eyebrow">RULE CARD</p>
+      <h2 id="title"></h2>
+      <p id="rule"></p>
+      <p id="goal"></p>
+      <p>Striped tiles are pinned. A lock can turn them; your hand can’t.</p>
+      <nav id="levels" aria-label="Levels in this variant"></nav>
+    </article>
+    <article class="puzzle">
+      <h3 id="level-name"></h3>
+      <div id="board" aria-label="Puzzle board"></div>
+      <div id="locks" aria-label="Lock actions"></div>
+      <p id="hints"></p>
+      <div class="metrics"><span id="moves"></span><span>Time <strong id="timer">0:00</strong></span></div>
+      <div class="controls"><button id="undo" type="button">Undo</button><button id="reset" type="button">Reset</button></div>
+      <p id="status" role="status"></p>
+    </article>
+  </section>
+  <form id="feedback" aria-label="Rate this level">
+    <label for="difficulty">Difficulty</label>
+    <input type="range" id="difficulty" min="1" max="10" value="5">
+    <output for="difficulty" id="difficulty-score">5</output>
+    <label for="interestingness">Interestingness</label>
+    <input type="range" id="interestingness" min="-10" max="10" value="0">
+    <output for="interestingness" id="interestingness-score">0</output>
+    <button type="submit" id="report" disabled>Report</button>
+    <span id="report-note" role="status"></span>
+  </form>
+</main>
+</body>
+</html>

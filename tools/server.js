@@ -8,12 +8,12 @@
 //   PUT    /editor/api/index           save the index
 const http = require('http'), fs = require('fs'), path = require('path');
 const LOCK = require('../js/load.js'), store = require('./store.js');
-const args = process.argv.slice(2), admin = args.includes('--admin');
+const args = process.argv.slice(2), admin = args.includes('--admin'), lab = args.includes('--lab');
 const root = path.join(__dirname, '..'), port = +args.find((a) => /^\d+$/.test(a)) || +process.env.PORT || 8080;
-const reportFile = process.env.REPORT_FILE || path.join(root, 'reports.jsonl');
+const reportFile = process.env.REPORT_FILE || path.join(root, lab ? 'lab-reports.jsonl' : 'reports.jsonl');
 const MAX_REPORT_BYTES = 1024 * 1024;
 // what may be read: the game's files, and the editor's with --admin
-const open = (url) => /^\/(index\.html|style\.css|js\/[\w/-]+\.js|levels\/[\w-]+\.json)$/.test(url) || (admin && /^\/editor\/[\w-]+\.(html|js|css)$/.test(url));
+const open = (url) => (lab && ['/lab.html', '/lab.css', '/lab-levels.json'].includes(url)) || /^\/(index\.html|style\.css|js\/[\w/-]+\.js|levels\/[\w-]+\.json)$/.test(url) || (admin && /^\/editor\/[\w-]+\.(html|js|css)$/.test(url));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png' };
 const send = (res, code, body, type) => { res.writeHead(code, { 'Content-Type': type || 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body)); };
 const body = (req) => new Promise((ok, fail) => {
@@ -94,7 +94,8 @@ http.createServer((req, res) => {
   }
   if (admin && url.startsWith('/editor/api/')) return api(req, res, url.slice(12).split('/')).catch((e) => send(res, 400, { error: e.message }));
   if (admin && url === '/editor') { res.writeHead(302, { Location: '/editor/' }); return res.end(); }
-  if (url.endsWith('/')) url += 'index.html';
+  if (lab && url === '/') url = '/lab.html';
+  else if (url.endsWith('/')) url += 'index.html';
   const file = path.join(root, url);
   if (req.method !== 'GET' || !open(url) || !fs.existsSync(file)) return send(res, 404, 'Not found', 'text/plain');
   send(res, 200, fs.readFileSync(file), TYPES[path.extname(file)] || 'application/octet-stream');

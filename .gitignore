@@ -2,3 +2,4 @@ tools/out/
 dist/
 build/
 /reports.jsonl
+/lab-reports.jsonl
