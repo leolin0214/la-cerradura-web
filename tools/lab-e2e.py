@@ -1,6 +1,7 @@
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -65,7 +66,7 @@ with tempfile.TemporaryDirectory() as test_dir:
                     i = action['i']
                     if action['type'] == 'flip':
                         tile(i).click()
-                    elif sol['rule'] == 'free':
+                    elif sol['rule'] == 'free' or (sol['rule'] == 'latch' and i in opened):
                         page.locator(f'#labLocks [data-lab-lock="{i}"]').click()
                     else:
                         lock = level['locks'][i]
@@ -80,6 +81,14 @@ with tempfile.TemporaryDirectory() as test_dir:
                         expect(page.locator('#undo')).to_be_enabled()
                         expect(page.locator('#count')).to_have_text("Moves 1 · best 3")
                         expect(page.locator('#timer')).to_have_text('0:01')
+                        anchor = tile(level['locks'][0]['at'])
+                        expect(anchor).not_to_have_class(re.compile(r'\bwhite\b'))
+                        anchor.click()
+                        expect(anchor).to_have_class(re.compile(r'\bwhite\b'))
+                        expect(page.locator('#count')).to_have_text('Moves 2 · best 3')
+                        page.locator('#undo').click()
+                        expect(anchor).not_to_have_class(re.compile(r'\bwhite\b'))
+                        expect(page.locator('#count')).to_have_text('Moves 1 · best 3')
                     if step == 0 and sol['id'] == 'M01':
                         expect(tile(8).locator('.padlock:not(.gone) .num')).to_have_text('B')
                         expect(tile(11).locator('.padlock.gone')).to_have_count(1)

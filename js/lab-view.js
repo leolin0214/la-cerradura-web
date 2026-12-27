@@ -1,7 +1,7 @@
 (() => {
   const L = globalThis.RulesLab;
   const cards = {
-    latch: 'Double-tap a lock to turn its connected same-color group. Double-tap the open lock to close it and hold its current group again, without turning anything.',
+    latch: 'Double-tap a closed lock to turn its connected same-color group. Tap a released tile to flip it by hand. Use the Close buttons below the board to hold a lock’s current group again without turning anything.',
     shift: 'Double-tap a lock to turn its connected same-color group. Opening a linked lock moves its partner to the marked destination, where it holds a new group.',
     share: 'Double-tap a lock to turn its group and claimed tiles once each, but only when all its claims match. On a shared tile, ○ means the lock wants white and ● means it wants black.',
     cross: 'A tap turns its tile and all orthogonal neighbors, but only if none are held or pinned. Double-tap a lock to turn just its connected same-color group.',
@@ -26,7 +26,7 @@
   const isClosed = (s, k) => Boolean(s.closed & L.bit(k));
   const present = (b, s, k) => isClosed(s, k) || b.rule === 'latch';
   const onTile = (b, s, i, k) => present(b, s, k) && L.anchor(b.locks[k], s) === i;
-  const lockAt = (b, s, i) => b.rule === 'free' ? -1 : b.locks.findIndex((_, k) => onTile(b, s, i, k));
+  const lockAt = (b, s, i) => b.rule === 'free' ? -1 : b.locks.findIndex((l, k) => isClosed(s, k) && L.anchor(l, s) === i);
   const tile = pad => '<span class="padlock">' + pad + '<span class="num"></span></span><span class="labMark"></span>';
 
   function decorate(b, s, i, held, el) {
@@ -45,7 +45,8 @@
 
   function controls(el, player) {
     const b = player.L.lab;
-    el.hidden = b.rule !== 'free';
+    const latch = b.rule === 'latch';
+    el.hidden = !latch && b.rule !== 'free';
     if (el.hidden) return;
     const focus = document.activeElement.dataset.labLock;
     el.replaceChildren(...b.locks.map((l, k) => {
@@ -53,8 +54,8 @@
       button.type = 'button';
       button.dataset.labLock = k;
       const closed = isClosed(player.st, k);
-      button.textContent = (closed ? 'Open ' : 'Opened ') + l.id;
-      button.disabled = !closed || player.won();
+      button.textContent = (latch ? 'Close ' : closed ? 'Open ' : 'Opened ') + l.id;
+      button.disabled = (latch ? closed : !closed) || player.won();
       button.onclick = () => player.move(['open', k]);
       return button;
     }));
@@ -70,6 +71,5 @@
   }
 
   LOCK.labView = { parse, rules, tile, decorate, controls, flipHint, lockAt,
-    lockHint: (s, k) => 'Double-tap the lock to ' + (isClosed(s, k) ? 'open' : 'close') + ' it.',
     name: rule => L.names[rule], anchor: L.anchor, move: L.move, won: L.won, held: L.held };
 })();

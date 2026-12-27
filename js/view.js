@@ -95,7 +95,7 @@
       if (p.won()) return;
       const lab = L.lab && LOCK.labView, k = lab ? lab.lockAt(L.lab, p.st, i) : L.lockOf[i], now = Date.now();
       if (k >= 0 && (lab || LOCK.closed(p.st, k))) {
-        if (lastTap[0] !== i || now - lastTap[1] > 500) { lastTap = [i, now]; return say(lab ? lab.lockHint(p.st, k) : 'Double-tap the lock to open it.'); }
+        if (lastTap[0] !== i || now - lastTap[1] > 500) { lastTap = [i, now]; return say('Double-tap the lock to open it.'); }
         lastTap = [-1, 0];
         if (!p.move(['open', k])) { p.shake(i); say(lab ? 'The lock’s claims are not met.' : LOCK.blocked(L, p.st, k)); }
         return;
