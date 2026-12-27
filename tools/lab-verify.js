@@ -127,9 +127,10 @@ if (require.main === module) {
   for (const l of levels) { assert(!ids.has(l.id)); ids.add(l.id); }
   for (const rule of Object.keys(lab.names)) {
     const family = levels.filter(l => l.rule === rule);
-    const min = rule === 'free' ? 4 : 3;
-    assert(family.length >= min && family.length <= min + 1, rule);
-    assert(family.every((l, i) => !i || l.best >= family[i - 1].best), rule);
+    if (rule === 'free') assert.equal(family.length, 12, rule);
+    else assert(family.length >= 3 && family.length <= 4, rule);
+    const rounds = rule === 'free' ? [family.slice(0, 5), family.slice(5)] : [family];
+    for (const round of rounds) assert(round.every((l, i) => !i || l.best >= round[i - 1].best), rule);
   }
   const results = levels.map(verify);
   if (process.argv.includes('--json')) console.log(JSON.stringify(results));

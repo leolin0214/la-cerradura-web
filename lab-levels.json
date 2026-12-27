@@ -100,5 +100,47 @@
     "grid": ["BWBBW", "WBBWW", "BWwWB", "wWWWw", "wwwwB"],
     "locks": [{"at": 13}, {"at": 19}, {"at": 9}],
     "idea": "Build a dark U along the lower rim so B can clear both sides at once. A uses the newly white rim to combine the pinned regions for C."
+  },
+  {
+    "id": "F06", "name": "A two-pin fuse", "rule": "free", "best": 5,
+    "grid": ["BbWWW", "WBWWb", "#WBwb", "#b#Ww", "BWbBW"],
+    "locks": [{"at": 21}, {"at": 19}],
+    "idea": "A must darken exactly two white pins in the same column. Darken both right-hand entry tiles so B can reach that fuse without turning the white pocket above it."
+  },
+  {
+    "id": "F07", "name": "The borrowed switch", "rule": "free", "best": 5,
+    "grid": ["WwBB", "B#Ww", "#BBW", "wBbw"],
+    "locks": [{"at": 14}, {"at": 13}, {"at": 7}],
+    "idea": "C's own tile is the switch: darken it to reach the two top pins. C turns the switch white again, giving A its only route to the top-left pin."
+  },
+  {
+    "id": "F08", "name": "Three notches", "rule": "free", "best": 6,
+    "grid": ["BWBB#", "#BwWB", "BWwBw", "wWWWB", "wbwBW"],
+    "locks": [{"at": 19}, {"at": 23}, {"at": 18}],
+    "idea": "Darken the three notches leading up from A. Its branching sweep must clear both the upper cluster and the right tip, so C can gather them from below."
+  },
+  {
+    "id": "F09", "name": "Leave the island", "rule": "free", "best": 6,
+    "grid": ["BWBBB", "WBWbW", "BWBW#", "wWWBW", "BwwbW"],
+    "locks": [{"at": 16}, {"at": 0}, {"at": 21}],
+    "idea": "Send C sideways along the bottom to clear the two outer branches. Leave the dark center island alone: A darkens its white ring so B can collect the island on the return."
+  },
+  {
+    "id": "F10", "name": "The opposite approach", "rule": "free", "best": 6,
+    "grid": ["BWBb#", "##Www", "wbWWb", "B#BWW"],
+    "locks": [{"at": 15}, {"at": 14}, {"at": 11}],
+    "idea": "Darken the upper-right approach to let B clear the stranded top pin, but whiten C's own tile so C can take the returned group around the bottom."
+  },
+  {
+    "id": "F11", "name": "Across the divide", "rule": "free", "best": 6,
+    "grid": ["BWBWb", "WB##B", "Bb#Wb", "wWW#B", "BwwBW"],
+    "locks": [{"at": 16}, {"at": 22}, {"at": 4}],
+    "idea": "Keep both sides of the wall apart until B clears the western pins and the foot of the eastern column. A then darkens the joined route for C to cross."
+  },
+  {
+    "id": "F12", "name": "Open the last door from inside", "rule": "free", "best": 9,
+    "grid": ["BWBWW", "WB##B", "BwWbW", "w#WWB", "wwwwB"],
+    "locks": [{"at": 9}, {"at": 24}, {"at": 12}],
+    "idea": "Route B around the broken lower-left bend to clear the two western pins and the right-hand guard. C darkens the inside corridor; keep its black entry tile unflipped so A can reach it on the final sweep."
   }
 ]
