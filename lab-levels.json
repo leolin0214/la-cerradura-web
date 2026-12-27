@@ -142,5 +142,58 @@
     "grid": ["BWBWW", "WB##B", "BwWbW", "w#WWB", "wwwwB"],
     "locks": [{"at": 9}, {"at": 24}, {"at": 12}],
     "idea": "Route B around the broken lower-left bend to clear the two western pins and the right-hand guard. C darkens the inside corridor; keep its black entry tile unflipped so A can reach it on the final sweep."
+  },
+  {
+    "id": "G01", "name": "Pull the far twin", "rule": "freeBlocks", "best": 3,
+    "grid": ["wbb", "wb#", "B##"],
+    "locks": [{"at": 4}],
+    "twins": [[3, 1]],
+    "idea": "Whiten the top twin to darken the lower twin, connecting the lock to the pin while cutting off the top branch."
+  },
+  {
+    "id": "G02", "name": "Across the ring", "rule": "freeBlocks", "best": 3,
+    "grid": ["wb=w", "#B#w"],
+    "locks": [{"at": 7}],
+    "idea": "Darken the lock and the tile above it so the group can cross the ring and pick up the lower pin."
+  },
+  {
+    "id": "G03", "name": "Five, not four", "rule": "freeBlocks", "best": 4,
+    "grid": ["bWB", "bb#"],
+    "locks": [{"at": 0, "count": 5}, {"at": 3}],
+    "idea": "Whiten both lock tiles before opening B. Its sweep turns the white pin dark so A can reach exactly five."
+  },
+  {
+    "id": "G04", "name": "Twins on opposite routes", "rule": "freeBlocks", "best": 4,
+    "grid": ["bBw", "b#b", "B#B"],
+    "locks": [{"at": 0}, {"at": 1}],
+    "twins": [[3, 2]],
+    "idea": "Flip the twin pair to darken the right entrance and whiten the left step. A sweeps the left on white before B takes both dark legs."
+  },
+  {
+    "id": "G05", "name": "Four across the gap", "rule": "freeBlocks", "best": 5,
+    "grid": ["w#bb", "Bw=w", "##bb"],
+    "locks": [{"at": 11, "count": 4}],
+    "twins": [[5, 7]],
+    "idea": "Flip the twins to darken both sides of the bridge, but whiten the nearby dark tiles so exactly four enter the sweep."
+  },
+  {
+    "id": "G06", "name": "Trim the top row", "rule": "freeBlocks", "best": 6,
+    "grid": ["Wwww", "B#wb", "Wb#w"],
+    "locks": [{"at": 6}, {"at": 4, "count": 3}],
+    "twins": [[3, 2]],
+    "idea": "A carries a white sweep along the top. Then flip the two right-hand top tiles together to leave exactly three at B."
+  },
+  {
+    "id": "G07", "name": "Close the lower doorway", "rule": "freeBlocks", "best": 6,
+    "grid": ["b#Wb", "bBWB", "#Ww#", "BwbB"],
+    "locks": [{"at": 12}, {"at": 5}, {"at": 15, "count": 7}],
+    "idea": "A clears the bottom right; darken the bottom connector again to keep it out of C’s seven-tile white group. B sweeps the result."
+  },
+  {
+    "id": "G08", "name": "Eleven around the wall", "rule": "freeBlocks", "best": 7,
+    "grid": ["#bbBw", "#WBw#", "BB#wW", "wbbWW"],
+    "locks": [{"at": 17}, {"at": 13, "count": 11}],
+    "twins": [[4, 15], [2, 16]],
+    "idea": "Use A to darken the white pins around the lower arm. Then switch one twin pair back to leave exactly eleven dark tiles connected to B."
   }
 ]

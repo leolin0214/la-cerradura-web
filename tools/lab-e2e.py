@@ -44,7 +44,8 @@ with tempfile.TemporaryDirectory() as test_dir:
             assert page.request.get(base + 'api/reports').json() == {'reports': []}
             expect(page.locator('#menu .brand')).to_have_text('La Cerradura · Rules Lab')
             expect(page.locator('#nav button')).to_have_count(len(solutions))
-            shot_ids = {'M01', [sol['id'] for sol in solutions if sol['rule'] == 'free'][-1]}
+            shot_ids = {'M01', *[next(sol['id'] for sol in reversed(solutions) if sol['rule'] == rule)
+                                 for rule in ('free', 'freeBlocks')]}
             for sol in solutions:
                 level = levels[sol['id']]
                 chapter = page.locator('.chap').filter(has=page.locator('.cletter', has_text=sol['id'][0]))
@@ -52,9 +53,17 @@ with tempfile.TemporaryDirectory() as test_dir:
                 expect(page.locator('#board')).to_have_attribute('data-k', sol['id'])
                 expect(page.locator('#count')).to_have_text(f"Moves 0 · best {sol['best']}")
                 expect(page.locator('#rulesBox')).to_be_visible()
-                if sol['rule'] == 'free':
+                free_hands = sol['rule'] in ('free', 'freeBlocks')
+                if free_hands:
                     expect(page.locator('#rules')).to_contain_text('Best counts all hand flips and lock openings.')
                     expect(page.locator('#board .locked')).to_have_count(0)
+                if sol['rule'] == 'freeBlocks':
+                    expect(page.locator('#board .bridge')).to_have_count(sum(row.count('=') for row in level['grid']))
+                    expect(page.locator('#board .twin')).to_have_count(2 * len(level.get('twins', [])))
+                if sol['id'] == 'G03':
+                    counter = page.locator('#labLocks [data-lab-lock="0"]')
+                    expect(counter).to_have_text('Open A (3 / 5)')
+                    expect(counter).to_be_disabled()
                 if screens and sol['id'] in shot_ids:
                     page.screenshot(path=screens / f"lab-original-{sol['id']}.png", animations='disabled')
                 page.clock.run_for(1100)
@@ -66,7 +75,7 @@ with tempfile.TemporaryDirectory() as test_dir:
                     i = action['i']
                     if action['type'] == 'flip':
                         tile(i).click()
-                    elif sol['rule'] == 'free' or (sol['rule'] == 'latch' and i in opened):
+                    elif free_hands or (sol['rule'] == 'latch' and i in opened):
                         page.locator(f'#labLocks [data-lab-lock="{i}"]').click()
                     else:
                         lock = level['locks'][i]
@@ -92,6 +101,9 @@ with tempfile.TemporaryDirectory() as test_dir:
                     if step == 0 and sol['id'] == 'M01':
                         expect(tile(8).locator('.padlock:not(.gone) .num')).to_have_text('B')
                         expect(tile(11).locator('.padlock.gone')).to_have_count(1)
+                    if sol['id'] == 'G03' and action['type'] == 'lock' and i == 1:
+                        expect(counter).to_have_text('Open A (5 / 5)')
+                        expect(counter).to_be_enabled()
                 expect(page.locator('#status')).to_contain_text('Perfect.')
                 now = page.locator('#timer').inner_text()
                 page.clock.run_for(1000)
