@@ -13,6 +13,11 @@ try:
     page.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
     page.on('dialog', lambda d: d.accept())
     page.goto(base); page.wait_for_selector('#nav button')
+    page.evaluate("localStorage.setItem('lock.done', JSON.stringify({0: 2, 40: 4}))")
+    page.reload(); page.wait_for_selector('#nav button')
+    assert page.evaluate("JSON.parse(localStorage.getItem('lock.solved'))") == {sols[0]['id']: 4}, 'legacy progress skips A–D'
+    page.evaluate("localStorage.removeItem('lock.done'); localStorage.removeItem('lock.solved')")
+    page.reload(); page.wait_for_selector('#nav button')
     def play(s):
         for what, cell in s['moves']:
             if what == 'open': page.dblclick(f'#board .cell[data-i="{cell}"]')
@@ -23,7 +28,8 @@ try:
         if 'Perfect' not in page.inner_text('#status'): fails.append(s['slot'])
     # undo on the second level, and a single tap must not open a lock
     snap = lambda: page.evaluate("[...document.querySelectorAll('#board .cell, #board .padlock')].map(e => e.className.replace(' pop', '').replace(' shake', '')).join('|')")
-    page.evaluate("location.hash='#A02'"); page.wait_for_selector('#board[data-k="A02"]:not(.out)'); before = snap()
+    slot = sols[1]['slot']
+    page.evaluate(f"location.hash='#{slot}'"); page.wait_for_selector(f'#board[data-k="{slot}"]:not(.out)'); before = snap()
     what, cell = sols[1]['moves'][0]
     page.dblclick(f'.cell[data-i="{cell}"]') if what == 'open' else page.click(f'.cell[data-i="{cell}"]')
     assert snap() != before, 'move'
@@ -62,17 +68,18 @@ try:
     saved = json.loads(f.read_text()); assert saved['best'] > 0 and saved['extra'][0][0] == 'a', saved
     assert page.locator('#list .it').count() == len(sols) + 1 and 'Spare' in page.inner_text('#list'), 'spare listed'
     index = lambda: json.loads((root / 'levels' / 'index.json').read_text())
-    old = index()['levels']['A01']
-    page.fill('#place', 'A01'); page.click('#save'); page.wait_for_function("document.getElementById('note').textContent.includes('is now a spare')")
-    assert index()['levels']['A01'] == lid, 'placed'
-    page.goto(base + '#A01'); page.wait_for_selector('#board[data-k="A01"]:not(.out)')          # the game now shows it
+    slot = sols[0]['slot']
+    old = index()['levels'][slot]
+    page.fill('#place', slot); page.click('#save'); page.wait_for_function("document.getElementById('note').textContent.includes('is now a spare')")
+    assert index()['levels'][slot] == lid, 'placed'
+    page.goto(base + '#' + slot); page.wait_for_selector(f'#board[data-k="{slot}"]:not(.out)')          # the game now shows it
     assert page.locator('#board .cell').count() == 16 and page.locator('#board .deco.twin').count() == 2, 'game shows the new level'
     page.goto(base + 'editor/#' + lid); page.wait_for_selector(f'#list .it.on[data-id="{lid}"]')
     page.click('#del'); page.wait_for_function("document.getElementById('note').textContent.startsWith('Deleted')")
-    assert not f.exists() and 'A01' not in index()['levels'], 'deleted'
+    assert not f.exists() and slot not in index()['levels'], 'deleted'
     page.click(f'#list .it[data-id="{old}"]'); page.wait_for_selector('#verdict .good')
-    page.fill('#place', 'A01'); page.click('#save'); page.wait_for_function("document.getElementById('note').textContent.startsWith('Saved')")
-    assert index()['levels']['A01'] == old, 'restored'
+    page.fill('#place', slot); page.click('#save'); page.wait_for_function("document.getElementById('note').textContent.startsWith('Saved')")
+    assert index()['levels'][slot] == old, 'restored'
     # the generator: the recipe of F05 (a double lock and bridges) for a few seconds
     page.select_option('#recipe', label='F05'); page.fill('#seconds', '6'); page.click('#gen')
     page.wait_for_function("document.getElementById('genNote').textContent.includes('Loaded the best one')", timeout=30000)
