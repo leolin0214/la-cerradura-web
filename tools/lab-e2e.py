@@ -108,9 +108,21 @@ with tempfile.TemporaryDirectory() as test_dir:
                 expect(page.locator('#timer')).to_have_text('0:00')
                 page.locator('#back').click()
                 expect(page.locator('#menu')).to_be_visible()
+            page.set_viewport_size({'width': 1024, 'height': 600})
+            page.goto(base + '#M02')
+            expect(page.locator('#board')).to_have_attribute('data-k', 'M02')
+            card = page.locator('#rulesBox')
+            expect(card).to_be_visible()
+            board_box = page.locator('#board').bounding_box()
+            card_box = card.bounding_box()
+            assert board_box['y'] + board_box['height'] <= card_box['y']
+            tile(levels['M02']['locks'][0]['at']).dblclick()
+            expect(page.locator('#count')).to_have_text('Moves 1 · best 4')
+            if screens:
+                page.screenshot(path=screens / 'lab-M02-1024x600.png', animations='disabled')
             assert not errors, errors
             browser.close()
-            print(f"{len(solutions)} lab levels played at best; same-level progress, timer, undo/reset, campaign report rejection and lab report readback OK; page errors: {errors}")
+            print(f"{len(solutions)} lab levels played at best; released lock flips, same-level progress, timer, undo/reset, campaign report rejection and lab report readback OK; M02 board unobstructed at 1024×600; page errors: {errors}")
     finally:
         server.terminate()
         server.wait()

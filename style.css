@@ -105,4 +105,5 @@ body { font-family: "Lexend Deca", system-ui, sans-serif; font-weight: 300; colo
 #labLocks button:hover:not(:disabled) { border-color: var(--wx); }
 #labLocks button:disabled { opacity: .4; cursor: default; }
 @media (max-width: 900px) { #rulesBox { position: static; margin: 0 auto 24px; } }
+@media (max-width: 1279px) { [data-lab] #rulesBox { position: static; margin: 0 auto 24px; } }
 @media (prefers-reduced-motion: reduce) { :root { --t: 0s; --step: 0ms; } .cell.pop .tile, .view, .cell { animation: none; } }
