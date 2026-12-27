@@ -13,6 +13,15 @@ try:
     page.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
     page.on('dialog', lambda d: d.accept())
     page.goto(base); page.wait_for_selector('#nav button')
+    assert page.locator('#nav button.done').count() == 0, 'no saved progress'
+    legacy = b.new_page()
+    legacy.add_init_script("localStorage.setItem('lock.done', JSON.stringify({9: 7, 10: 4, 99: 15, 100: 1}));")
+    legacy.goto(base); legacy.wait_for_selector('#nav button')
+    original = {s['slot']: s['id'] for s in sols}
+    assert legacy.evaluate("JSON.parse(localStorage.getItem('lock.solved'))") == {
+        original['A10']: 7, original['B01']: 4, original['J10']: 15,
+    }, 'legacy progress maps to the original 100 slots only'
+    legacy.close()
     def play(s):
         for what, cell in s['moves']:
             if what == 'open': page.dblclick(f'#board .cell[data-i="{cell}"]')

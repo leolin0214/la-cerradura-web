@@ -83,7 +83,14 @@
     index = ix; places = Object.keys(ix.levels).sort();
     // progress saved by the older version was kept by position; carry it over once
     const old = JSON.parse(store.getItem('lock.done') || 'null');
-    if (old && !store.getItem('lock.solved')) { for (const k in old) if (places[k]) done[idOf(k)] = old[k]; store.setItem('lock.solved', JSON.stringify(done)); }
+    if (old && !store.getItem('lock.solved')) {
+      for (const k in old) {
+        if (!/^(0|[1-9][0-9]?)$/.test(k)) continue;
+        const slot = String.fromCharCode(65 + Math.floor(k / 10)) + String(k % 10 + 1).padStart(2, '0');
+        if (index.levels[slot]) done[index.levels[slot]] = old[k];
+      }
+      store.setItem('lock.solved', JSON.stringify(done));
+    }
     window.addEventListener('hashchange', route);
     route();
   }).catch(() => { $('nav').innerHTML = '<p class="cname">The levels could not be loaded. Start the game with <b>node tools/server.js</b> and open http://localhost:8080/ (a page opened straight from a folder cannot read the level files).</p>'; });
