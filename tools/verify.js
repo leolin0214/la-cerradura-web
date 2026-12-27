@@ -19,4 +19,4 @@ for (const id of order) {
 }
 if (json) console.log(JSON.stringify(sols));
 else console.log(bad ? bad + ' problems' : `all ${order.length} levels solvable (${sols.length} in the game, ${order.length - sols.length} spare)`);
-process.exit(bad ? 1 : 0);
+process.exitCode = bad ? 1 : 0;
