@@ -78,6 +78,7 @@
   }
 
   const player = LOCK.player($('board'), {
+    locks: $('lockControls'),
     tap(i) { if (ready) player.tap(i); },
     say(t) { $('status').className = 'show'; $('status').textContent = t; },
     changed(p) {
@@ -97,6 +98,7 @@
   function leaveLevel() {
     ++opening;
     ready = false;
+    $('lockControls').hidden = true;
     stopTime();
     showScores();
     clearFeedbackNote();
@@ -133,7 +135,7 @@
     const L = LOCK.parse(JSON.parse(JSON.stringify(lv)));
     $('rules').innerHTML = LOCK.rulesFor(L).map((t) => '<li>' + t + '</li>').join('');
     $('rulesBox').hidden = !first || !!done[idOf(k)];
-    const fit = Math.floor(Math.min((innerWidth - 24) / L.cols, (innerHeight - 268) / L.rows, 110));
+    const fit = Math.floor(Math.min((innerWidth - 24) / L.cols, (innerHeight - 310) / L.rows, 110));
     player.load(L, { enter: true, cell: Math.max(fit, 36) });
     $('board').dataset.k = places[k]; $('board').classList.remove('out');
     ready = true;

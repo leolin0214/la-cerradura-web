@@ -5,7 +5,7 @@
   LOCK.block({
     id: 'double', name: 'Double lock',
     chars: { extra: 'D' },
-    rule: 'A lock marked ×2 has to be opened twice. The first time its group flips and the lock stays, holding whatever group it now belongs to.',
+    rule: 'A lock marked ×2 stays after the first opening. Its current group flips each time it opens.',
     has: (L) => L.type.includes('D'),
     owns: (L, i) => L.lockOf[i] >= 0 && L.extras[i] === 'D',
     parse(L) {

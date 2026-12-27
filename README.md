@@ -5,9 +5,9 @@ A grid puzzle in 100 levels. Start it with `node tools/server.js` (see Run below
 ## Rules
 
 - Make every cell white. Tap a cell to flip it between black and white. There is no move limit.
-- A lock holds its group: every cell of its own color that is joined to it. Held cells cannot be flipped.
-- Double-tap a lock to open it: its whole group flips color and the lock is gone for good.
-- A cell that joins a group is held too, so groups only grow.
+- Locks do not hold tiles. Tap any unpinned tile to flip it by hand, including a tile with a lock.
+- Use the matching Open button to flip the lock's current connected same-color group.
+- Best counts hand flips and lock openings.
 
 ## Blocks
 
@@ -19,7 +19,7 @@ Ten chapters of ten levels. Each chapter adds one block and keeps using the earl
 | B. Counting locks | 11–20 | Lock with a number: opens only when its group has exactly that many cells |
 | C. Bridges | 21–30 | Bridge: joins the cells around it into one group whatever their color |
 | D. Cracked cells | 31–40 | Cracked cell: flips by hand once, then it is pinned |
-| E. Twins | 41–50 | Two cells with the same shape: flipping one flips the other; if either is held, neither flips |
+| E. Twins | 41–50 | Two cells with the same shape: flipping one by hand flips the other |
 | F. Double locks | 51–60 | Lock marked ×2: must be opened twice, and stays in place after the first time |
 | G. Blast locks | 61–70 | Lock with a spark in its body: opening it also flips every cell touching its group |
 | H. Tunnels | 71–80 | Two cells with the same round hole count as neighbours |
@@ -91,13 +91,14 @@ list in `js/load.js`; the game, solver, verifier, generator and editor pick it u
 - `tools/server.js` – local server (`--admin` adds the editor); `tools/store.js` – reads and writes the level files
 - `tools/publish.js` – copies the game files into `dist/`
 - `tools/verify.js` – `node tools/verify.js` checks all level files and the index
+- `tools/reevaluate.js` – audits the campaign using shortest routes, optimal first actions, seeded random play and a greedy strategy (`--json` for individual results)
 - `tools/gen.js` – `node tools/gen.js <A01..J10> [seconds] [seed] [--assign]`
 - `tools/e2e.py` – plays every level and exercises the editor in a real browser
 
 ## How levels are chosen
 
-The generator makes random boards, then small changes to the most promising ones, and the solver explores every
-reachable position of each. A board is kept only if its shortest solution opens every lock (a double lock twice) and
+The generator makes random boards, then small changes to the most promising ones. It checks the shortest solution
+before exploring the full graph to rank candidates. A board is kept only if its shortest solution opens every lock (a double lock twice) and
 each special block is needed: without it the board cannot be solved (a shade lock must start in the wrong color, or make the level longer). In levels with
 four or more kinds of block, three of them must pass that test. Among the boards kept, it prefers ones where at most
 40% of reachable positions can still be solved, then the longest shortest solution and the largest share of lost

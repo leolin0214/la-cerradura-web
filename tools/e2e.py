@@ -19,7 +19,7 @@ try:
     page.goto(base); page.wait_for_selector('#nav button')
     def play(s):
         for what, cell in s['moves']:
-            if what == 'open': page.dblclick(f'#board .cell[data-i="{cell}"]')
+            if what == 'open': page.click(f'#lockControls [data-open-cell="{cell}"]')
             else: page.click(f'#board .cell[data-i="{cell}"]')
 
     page.clock.install()
@@ -49,6 +49,7 @@ try:
     expect(timer).to_have_text('0:00')
     play(first)
     expect(page.locator('#status')).to_contain_text('Perfect')
+    assert page.locator('#lockControls button:enabled').count() == 0
     won_time = timer.inner_text()
     page.clock.run_for(1300)
     expect(timer).to_have_text(won_time)
@@ -134,10 +135,28 @@ try:
     snap = lambda: page.evaluate("[...document.querySelectorAll('#board .cell, #board .padlock')].map(e => e.className.replace(' pop', '').replace(' shake', '')).join('|')")
     page.evaluate("location.hash='#A02'"); page.wait_for_selector('#board[data-k="A02"]:not(.out)'); before = snap()
     what, cell = sols[1]['moves'][0]
-    page.dblclick(f'.cell[data-i="{cell}"]') if what == 'open' else page.click(f'.cell[data-i="{cell}"]')
+    page.click(f'#lockControls [data-open-cell="{cell}"]') if what == 'open' else page.click(f'.cell[data-i="{cell}"]')
     assert snap() != before, 'move'
     page.click('#undo'); assert snap() == before and page.is_disabled('#undo'), 'undo'
-    page.click('.cell.lock'); assert snap() == before, 'single tap'
+    anchor = page.locator('.cell.lock').first
+    anchor_cell = anchor.get_attribute('data-i')
+    expect(anchor.locator('.num')).to_have_text('A')
+    anchor.click()
+    assert snap() != before, 'single tap flips the anchor'
+    expect(page.locator('.cell.lock').first).to_have_attribute('data-i', anchor_cell)
+    expect(page.get_by_role('button', name='Open A', exact=True)).to_be_enabled()
+    page.click('#undo'); assert snap() == before, 'undo anchor flip'
+    page.evaluate("location.hash='#I01'"); page.wait_for_selector('#board[data-k="I01"]:not(.out)')
+    shade = page.get_by_role('button', name='Open A', exact=True)
+    expect(shade).to_be_disabled()
+    page.locator('.cell[data-i="0"]').click()
+    expect(shade).to_be_enabled()
+    shade.click()
+    expect(page.get_by_role('button', name='Opened A', exact=True)).to_be_disabled()
+    page.click('#undo')
+    expect(shade).to_be_enabled()
+    page.click('#reset')
+    expect(shade).to_be_disabled()
     page.click('#back'); done = page.locator('#nav button.done').count()
     assert page.locator('#nav button.perfect').count() == len(sols), 'perfect marks'
     print(len(sols), 'levels played; failures:', fails, '; marked done:', done)
@@ -147,6 +166,8 @@ try:
     assert page.locator('#list .it').count() == len(sols), 'list'
     assert f"Fewest moves{sols[0]['moves'].__len__()}" in page.inner_text('#verdict').replace('\t', '').replace('\n', ''), 'first level verdict'
     page.click('#new'); page.wait_for_selector('#verdict .bad')                      # a blank board starts solved
+    page.click('#mode button[data-m="play"]'); expect(page.locator('#lockControls')).to_be_hidden()
+    page.click('#mode button[data-m="edit"]')
     def tool(t, cell, arg=None):
         page.click(f'#palette button[data-t="{t}"]')
         if arg is not None: page.fill('#arg', str(arg))

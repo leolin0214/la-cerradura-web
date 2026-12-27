@@ -1,5 +1,5 @@
-// Twins: two free cells with the same shape. Flipping one by hand flips the other; while a lock holds either,
-// neither can be flipped. In "extra" a pair is two cells with the same letter: a, b or c.
+// Twins: two free cells with the same shape. Flipping one by hand flips the other.
+// In "extra" a pair is two cells with the same letter: a, b or c.
 (function (g) {
   const LOCK = g.LOCK || require('../lock.js');
   const LETTERS = 'abc';
@@ -8,7 +8,7 @@
   LOCK.block({
     id: 'twin', name: 'Twins',
     chars: { extra: LETTERS },
-    rule: 'Two cells with the same outlined shape are twins: flipping one by hand flips the other too. While a lock holds either of them, neither can be flipped.',
+    rule: 'Two cells with the same outlined shape are twins: flipping one by hand flips the other too.',
     has: (L) => L.twin.some((t) => t >= 0),
     owns: is,
     parse(L) {
@@ -21,7 +21,6 @@
         if (L.twin[j] >= 0) return;
         L.twin[i] = j; L.twin[j] = i; L.flipCol[i] |= 1 << j; L.flipCol[j] |= 1 << i;
       });
-      if (L.twin.some((t) => t >= 0)) L.veto.push((L, col, meta, i, held) => (L.twin[i] >= 0 && (held >> L.twin[i]) & 1 ? 'A lock is holding its twin.' : ''));
     },
     check(L, bad) {
       for (const ch of LETTERS) {

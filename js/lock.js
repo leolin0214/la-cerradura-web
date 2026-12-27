@@ -93,8 +93,7 @@
       }
       return { mask, size };
     },
-    // every cell held by a closed lock
-    held(L, st) { let m = 0; for (let k = 0; k < L.lockAt.length; k++) if ((st.meta >> k) & 1) m |= LOCK.group(L, st.col, k).mask; return m; },
+    held: () => 0,
     // '' when cell i can be flipped by hand, else the reason (a single space for something that is not a cell)
     whyNot(L, st, i, held) {
       if (!((L.cell >> i) & 1)) return ' ';

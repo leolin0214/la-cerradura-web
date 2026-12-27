@@ -30,6 +30,7 @@
 
   // ---- board ----
   const player = LOCK.player($('board'), {
+    locks: $('lockControls'),
     tap(i) { if (mode === 'play') return player.tap(i); if (!tool) return; tool.apply(cur.cells[i], +$('arg').value); changed(); },
     say(t) { $('status').className = 'show'; $('status').textContent = t; },
     changed(p) { if (mode !== 'play') return; $('status').className = p.won() ? 'show ok' : ''; if (p.won()) $('status').innerHTML = '<strong>Solved</strong> in ' + p.hist.length + ' moves.'; },
@@ -58,6 +59,7 @@
     mode = m;
     for (const b of $('mode').children) b.classList.toggle('on', b.dataset.m === m);
     document.querySelector('.sizes').hidden = m !== 'edit'; document.querySelector('.playtools').hidden = m !== 'play';
+    $('lockTools').hidden = m !== 'play';
     $('palette').style.visibility = m === 'edit' ? '' : 'hidden'; $('argRow').hidden = m !== 'edit' || !(tool && tool.arg);
   }
   $('mode').onclick = (e) => { const m = e.target.dataset.m; if (m) { setMode(m); draw(); } };
@@ -114,9 +116,10 @@
     if (opens.size < L.lockAt.length) notes.push('The shortest solution leaves ' + (L.lockAt.length - opens.size) + ' lock(s) closed.');
     for (const m of v.matters || []) if (!m.ok) notes.push(m.name + ': the level can be solved without it.');
     $('verdict').innerHTML = '<b class="good">Solvable</b><table>' +
-      '<tr><td>Fewest moves</td><td>' + a.moves + '</td></tr><tr><td>Positions</td><td>' + a.total + '</td></tr>' +
+      '<tr><td>Fewest moves</td><td>' + a.moves + '</td></tr><tr><td>Positions</td><td>' + (a.capped ? 'At least ' : '') + a.total + '</td></tr>' +
+      (a.capped ? '' :
       '<tr><td>Still solvable</td><td>' + pct(a.alive, a.total) + '</td></tr><tr><td>Losing moves</td><td>' + pct(a.traps, a.edges) + '</td></tr>' +
-      '<tr><td>Score</td><td>' + v.score.toFixed(1) + '</td></tr></table>' +
+      '<tr><td>Score</td><td>' + v.score.toFixed(1) + '</td></tr>') + '</table>' +
       (notes.length ? '<ul>' + notes.map((n) => '<li>' + esc(n) + '</li>').join('') + '</ul>' : '') +
       '<p class="hint">Solution: ' + v.cells.map(([what, i]) => (what === 'open' ? 'open ' : 'flip ') + 'r' + (((i / cur.cols) | 0) + 1) + 'c' + (i % cur.cols + 1)).join(', ') + '</p>';
   }

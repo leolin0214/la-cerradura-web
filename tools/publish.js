@@ -6,7 +6,7 @@ const LOCK = require('../js/load.js'), store = require('./store.js');
 const root = path.join(__dirname, '..'), out = path.resolve(process.argv[2] || path.join(root, 'dist'));
 const ix = store.index(), ids = Object.values(ix.levels);
 let bad = 0;
-for (const id of ids) { const v = LOCK.verify(store.read(id)); if (v.problems.length) { bad++; console.error(id, v.problems.join(' ')); } }
+for (const id of ids) { const v = LOCK.verify(store.read(id), undefined, { shortestOnly: true }); if (v.problems.length) { bad++; console.error(id, v.problems.join(' ')); } }
 if (bad) { console.error('Not published: ' + bad + ' level(s) have problems.'); process.exit(1); }
 const files = ['index.html', 'style.css', 'js/load.js', 'js/view.js', 'js/app.js', ...LOCK.FILES.rules.map((f) => 'js/' + f), 'levels/index.json', ...ids.map((id) => 'levels/' + id + '.json')];
 fs.rmSync(out, { recursive: true, force: true });

@@ -86,7 +86,7 @@
     for (let t = 1 + R.ri(2); t > 0; t--) {
       const op = R.rnd();
       if (op < 0.4) { const i = pick((i) => LOCK.swapColor(g[i]) !== g[i]); if (i >= 0) g[i] = LOCK.swapColor(g[i]); }
-      else if (op < 0.7) { const i = pick((i) => 'bwBW'.includes(g[i]) && m[i] === '.'); if (i >= 0) g[i] = LOCK.recast(g[i], 'bw'.includes(g[i]) ? ['B', 'W'] : ['b', 'w']); }
+      else if (op < 0.7) { const i = pick((i) => 'bwBW'.includes(g[i])); if (i >= 0) g[i] = LOCK.recast(g[i], 'bw'.includes(g[i]) ? ['B', 'W'] : ['b', 'w']); }
       else if (op < 0.85 || !own.length) { const i = R.ri(g.length), j = R.ri(g.length); [g[i], g[j]] = [g[j], g[i]]; [m[i], m[j]] = [m[j], m[i]]; [e[i], e[j]] = [e[j], e[i]]; }
       else own[R.ri(own.length)].b.gen.mutate(m, R);
     }
@@ -99,7 +99,8 @@
   LOCK.search = function (S, opts = {}) {
     const R = LOCK.rng(opts.seed || 1), CAP = opts.cap || 80000, until = Date.now() + (opts.seconds || 20) * 1000;
     let best = null, tried = 0, valid = 0, told = Date.now(); const pool = [];
-    const h = { copy, analyze: (lv) => LOCK.analyze(copy(lv), CAP), dead: (lv) => !LOCK.analyze(copy(lv), CAP),
+    const shortest = (lv) => LOCK.analyze(copy(lv), CAP, { shortestOnly: true });
+    const h = { copy, analyze: shortest, dead: (lv) => !shortest(lv),
       without: (lv, chars) => ({ ...lv, extra: (lv.extra || lv.grid.map((r) => '.'.repeat(r.length))).map((r) => r.replace(/./g, (ch) => (chars.includes(ch) ? '.' : ch))) }) };
     const blocks = used(S).map((u) => u.b);
     const tests = blocks.filter((b) => b.gen.matters), musts = blocks.filter((b) => b.gen.required);
@@ -108,7 +109,7 @@
       const lv = pool.length && R.rnd() < (pool[0].rank >= 10000 ? 0.5 : 0.2) ? mutate(pool[R.ri(pool.length)].lv, S, R) : candidate(S, R); tried++;
       if (opts.progress && Date.now() - told > 500) { told = Date.now(); opts.progress({ tried, valid, best }); }
       if (LOCK.check(lv).length) continue;
-      const a = LOCK.analyze(copy(lv), CAP);
+      const a = shortest(lv);
       if (!a) continue;
       const L = LOCK.parse(copy(lv)), opens = a.sol.filter((m) => m[0] === 'open').map((m) => m[1]);
       let met = 0, hard = true, fails = 0;
@@ -116,17 +117,19 @@
       for (const b of musts) if (b.gen.required(L, a, opens)) met++; else hard = false;
       for (const b of tests) if (b.gen.matters(lv, a, h)) met++; else fails++;     // each special block must matter
       if (fails > slack) hard = false;
-      const soft = a.moves >= (S.len || 0) && (!!S.easy || a.alive <= a.total * 0.4);   // wanted, but not required
-      const score = LOCK.score(a);
-      const rank = (hard ? 10000 : 0) + met * 1000 + (soft ? 100 : 0) + score;
+      const graph = hard ? LOCK.analyze(copy(lv), CAP) : null;
+      const complete = graph && !graph.capped;
+      const soft = complete && a.moves >= (S.len || 0) && (!!S.easy || graph.alive <= graph.total * 0.4);   // wanted, but not required
+      const score = complete ? LOCK.score(graph) : a.moves;
+      const rank = (complete ? 10000 : 0) + met * 1000 + (soft ? 100 : 0) + score;
       if (pool.length < 8 || rank > pool[pool.length - 1].rank) {
         const key = JSON.stringify(lv);
         if (pool.some((p) => p.key === key)) continue;
         pool.push({ lv, rank, key }); pool.sort((x, y) => y.rank - x.rank); if (pool.length > 8) pool.pop();
       }
-      if (!hard) continue;
+      if (!complete) continue;
       valid++;
-      if (!best || (soft && !best.soft) || (soft === best.soft && score > best.score)) best = { lv: { ...lv, best: a.moves }, score, soft, tried, valid, stats: { moves: a.moves, total: a.total, alive: a.alive, traps: a.traps, edges: a.edges } };
+      if (!best || (soft && !best.soft) || (soft === best.soft && score > best.score)) best = { lv: { ...lv, best: a.moves }, score, soft, tried, valid, stats: { moves: a.moves, total: graph.total, alive: graph.alive, traps: graph.traps, edges: graph.edges } };
     }
     if (best) { best.tried = tried; best.valid = valid; }
     return best;
@@ -134,7 +137,8 @@
   // for a finished level: does each of its blocks matter? [{ id, name, ok }] for the blocks that can be tested
   LOCK.matters = function (lv, a, cap = 300000) {
     const L = LOCK.parse(copy(LOCK.plain(lv)));
-    const h = { copy, analyze: (v) => LOCK.analyze(copy(LOCK.plain(v)), cap), dead: (v) => !LOCK.analyze(copy(LOCK.plain(v)), cap),
+    const shortest = (v) => LOCK.analyze(copy(LOCK.plain(v)), cap, { shortestOnly: true });
+    const h = { copy, analyze: shortest, dead: (v) => !shortest(v),
       without: (v, chars) => ({ ...v, extra: (v.extra || v.grid.map((r) => '.'.repeat(r.length))).map((r) => r.replace(/./g, (ch) => (chars.includes(ch) ? '.' : ch))) }) };
     const plain = { ...LOCK.plain(lv), extra: lv.extra || lv.grid.map((r) => '.'.repeat(r.length)) };
     return LOCK.blocks.filter((b) => b.gen && b.gen.matters && b.has && b.has(L)).map((b) => ({ id: b.id, name: b.name, ok: !!b.gen.matters(plain, a, h) }));

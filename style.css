@@ -50,13 +50,8 @@ body { font-family: "Lexend Deca", system-ui, sans-serif; font-weight: 300; colo
 .tile * { transition: fill var(--t) ease var(--d), stroke var(--t) ease var(--d), opacity var(--t) ease var(--d); }
 .tile .border { fill: var(--bb); filter: drop-shadow(0 2px 2px rgba(0,0,0,.12)); }
 .tile .fill { fill: var(--bf); }
-/* the bar on a held cell; what each special block adds to a tile is styled in its own file in js/blocks/ */
-.tile .cross { fill: none; stroke-linecap: round; opacity: 0; stroke: var(--bb); stroke-width: 12; }
 .cell.white .border { fill: var(--wb); }
 .cell.white .fill { fill: var(--wf); }
-.cell.white .cross { stroke: var(--wb); }
-.cell.locked .cross { opacity: 1; }
-.cell.lock .cross { opacity: 0; }
 .cell.pop .tile { animation: pop .42s ease var(--d) both; }
 @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(.84); } 100% { transform: scale(1); } }
 .tile { transform-origin: 50% 50%; }
@@ -74,6 +69,10 @@ body { font-family: "Lexend Deca", system-ui, sans-serif; font-weight: 300; colo
   transition: stroke var(--t) ease var(--d), fill var(--t) ease var(--d), opacity .3s ease; }
 .cell.white .deco, .cell.white .rays { stroke: var(--wi); }
 .padlock .num { white-space: pre; }
+.lockControls:not([hidden]) { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 12px; }
+.lockControls button { font: inherit; font-size: 13px; padding: 5px 10px; border: 2px solid var(--wb);
+  border-radius: 5px; background: var(--wf); color: var(--wi); cursor: pointer; }
+.lockControls button:disabled { opacity: .55; cursor: default; }
 .cell.shake { animation: shake .3s; }
 @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
 
