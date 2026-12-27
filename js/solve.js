@@ -7,7 +7,7 @@
 // LOCK.replay plays a solution through js/lock.js itself, which cross-checks the two.
 (function (g) {
   const LOCK = g.LOCK || require('./lock.js');
-  LOCK.analyze = function (L, cap = 300000) {
+  LOCK.analyze = function (L, cap = 300000, onLimit) {
     LOCK.parse(L);
     const n = L.n, nl = L.lockAt.length, nb = L.nb, pass = L.pass, q = new Int32Array(n);
     const hand = L.cell & ~L.fixed, veto = L.veto, blockers = L.blockers, spread = L.spread, after = L.after;
@@ -56,7 +56,7 @@
         for (let s = 0; s < after.length; s++) next = after[s](L, meta, k, next);
         add(col ^ mask, next, -1 - k);
       }
-      if (count > cap) return null;
+      if (count > cap) { if (onLimit) onLimit(); return null; }
     }
     if (!wins.length) return null;
     start.push(edges.length);
@@ -79,21 +79,41 @@
   LOCK.replay = function (L, sol) {
     LOCK.parse(L); let st = LOCK.start(L);
     for (const [what, x] of sol) {
+      if (LOCK.won(L, st)) return false;
       if (what === 'flip') { if (!LOCK.canFlip(L, st, x, LOCK.held(L, st))) return false; st = LOCK.flip(L, st, x); }
       else { st = LOCK.open(L, st, x); if (!st) return false; }
     }
     return LOCK.won(L, st);
   };
+  function recorded(L, cells) {
+    if (!Array.isArray(cells) || !cells.length) return null;
+    const sol = [];
+    for (const move of cells) {
+      if (!Array.isArray(move) || move.length !== 2) return null;
+      const [what, i] = move;
+      if (!Number.isInteger(i) || i < 0 || i >= L.n) return null;
+      if (what === 'flip') sol.push([what, i]);
+      else if (what === 'open' && L.lockOf[i] >= 0) sol.push([what, L.lockOf[i]]);
+      else return null;
+    }
+    return LOCK.replay(L, sol) ? sol : null;
+  }
   // the plain level (no parsed data), ready to save or to parse again
-  LOCK.plain = (lv) => { const o = { grid: lv.grid.slice(), mark: lv.mark.slice() }; if (lv.extra && lv.extra.some((r) => /[^.]/.test(r))) o.extra = lv.extra.slice(); if (lv.best) o.best = lv.best; return o; };
-  // everything the editor and tools/verify.js report about one level: { problems } or { stats, score, notes }
+  LOCK.plain = (lv) => { const o = { grid: lv.grid.slice(), mark: lv.mark.slice() }; if (lv.extra && lv.extra.some((r) => /[^.]/.test(r))) o.extra = lv.extra.slice(); if (lv.best) o.best = lv.best; if (lv.sol !== undefined) o.sol = lv.sol; return o; };
+  // A capped search can verify a recorded solution, but cannot report statistics or prove optimality.
   LOCK.verify = function (lv, cap = 2000000) {
     const problems = LOCK.check(lv);
     if (problems.length) return { problems };
     const L = LOCK.parse(LOCK.plain(lv));
     if (LOCK.won(L, LOCK.start(L))) return { problems: ['The level starts solved.'] };
-    const a = LOCK.analyze(L, cap);
-    if (!a) return { problems: ['No solution found (unsolvable, or more than ' + cap + ' positions).'] };
+    const sol = lv.sol === undefined ? null : recorded(L, lv.sol);
+    if (lv.sol !== undefined && !sol) return { problems: ['The recorded solution is invalid or does not solve the level.'] };
+    let capped = false;
+    const a = LOCK.analyze(L, cap, () => { capped = true; });
+    if (!a) {
+      if (capped && sol) return { problems: [], capped, a: { moves: sol.length, sol }, cells: lv.sol };
+      return { capped, problems: [capped ? 'The solver reached its limit of ' + cap.toLocaleString('en-US') + ' positions.' : 'No solution found.'] };
+    }
     if (!LOCK.replay(LOCK.plain(lv), a.sol)) return { problems: ['The solver and the rules disagree on this level.'] };
     return { problems: [], a, score: LOCK.score(a), cells: a.sol.map(([what, x]) => [what, what === 'open' ? L.lockAt[x] : x]) };
   };

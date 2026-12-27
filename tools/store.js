@@ -5,7 +5,7 @@ const dir = path.join(__dirname, '..', 'levels'), indexFile = path.join(dir, 'in
 const ID = /^[a-z0-9]{4,16}$/, SLOT = /^[A-Z][0-9]{2}$/;
 const file = (id) => { if (!ID.test(id)) throw new Error('bad level id: ' + id); return path.join(dir, id + '.json'); };
 // rows stay on their own lines so a level can be read as a picture
-const text = (lv) => { const o = { grid: lv.grid, mark: lv.mark }; if (lv.extra) o.extra = lv.extra; o.best = lv.best; return JSON.stringify(o, null, 2) + '\n'; };
+const text = (lv) => { const o = { grid: lv.grid, mark: lv.mark }; if (lv.extra) o.extra = lv.extra; o.best = lv.best; if (lv.sol !== undefined) o.sol = lv.sol; return JSON.stringify(o, null, 2) + '\n'; };
 const store = {
   ID, SLOT, dir,
   ids: () => fs.readdirSync(dir).filter((f) => f.endsWith('.json') && f !== 'index.json').map((f) => f.slice(0, -5)).sort(),

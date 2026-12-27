@@ -20,8 +20,8 @@
     { id: 'erase', label: 'Remove lock or mark', apply(c) { c.m = '.'; c.e = '.'; } },
   ];
   const slotOf = (id) => Object.keys(index.levels).find((s) => index.levels[s] === id) || '';
-  const toLevel = (b) => { const row = (f) => Array.from({ length: b.rows }, (_, r) => b.cells.slice(r * b.cols, (r + 1) * b.cols).map(f).join('')); return LOCK.plain({ grid: row((c) => c.g), mark: row((c) => c.m), extra: row((c) => c.e) }); };
-  const fromLevel = (id, lv) => ({ id, rows: lv.grid.length, cols: lv.grid[0].length,
+  const toLevel = (b) => { const row = (f) => Array.from({ length: b.rows }, (_, r) => b.cells.slice(r * b.cols, (r + 1) * b.cols).map(f).join('')); return LOCK.plain({ grid: row((c) => c.g), mark: row((c) => c.m), extra: row((c) => c.e), sol: b.sol }); };
+  const fromLevel = (id, lv) => ({ id, sol: lv.sol, rows: lv.grid.length, cols: lv.grid[0].length,
     cells: lv.grid.join('').split('').map((g, i) => ({ g, m: lv.mark.join('')[i], e: lv.extra ? lv.extra.join('')[i] : '.' })) });
   const blank = () => fromLevel(null, { grid: ['bbbb', 'bbbb', 'bbbb', 'bbbb'], mark: ['....', '....', '....', '....'] });
   const note = (t, bad) => { $('note').textContent = t; $('note').className = bad ? 'bad' : ''; clearTimeout(note.t); note.t = setTimeout(() => { $('note').textContent = ''; }, 6000); };
@@ -29,17 +29,35 @@
     .then((r) => r.json().then((j) => { if (!r.ok) throw new Error(j.error || r.statusText); return j; }));
 
   // ---- board ----
+  let playback = null;
+  function stopPlayback() { clearInterval(playback); playback = null; }
   const player = LOCK.player($('board'), {
-    tap(i) { if (mode === 'play') return player.tap(i); if (!tool) return; tool.apply(cur.cells[i], +$('arg').value); changed(); },
+    tap(i) {
+      if (mode === 'play') { if (playback === null) player.tap(i); return; }
+      if (!tool) return;
+      const cell = cur.cells[i], { g, m, e } = cell;
+      tool.apply(cell, +$('arg').value);
+      if (cell.g !== g || cell.m !== m || cell.e !== e) changed();
+    },
     say(t) { $('status').className = 'show'; $('status').textContent = t; },
-    changed(p) { if (mode !== 'play') return; $('status').className = p.won() ? 'show ok' : ''; if (p.won()) $('status').innerHTML = '<strong>Solved</strong> in ' + p.hist.length + ' moves.'; },
+    changed(p) {
+      if (mode !== 'play') return;
+      $('status').className = p.won() ? 'show ok' : '';
+      if (!p.won()) return;
+      $('status').textContent = 'Solved in ' + p.hist.length + ' moves.';
+      if (playback !== null || !p.hist.length || (cur.sol && cur.sol.length <= p.hist.length)) return;
+      cur.sol = p.hist.map((h) => h[2]); dirty = true;
+      $('status').textContent += ' Solution recorded.';
+      verify(); head();
+    },
   });
   function draw() {
+    stopPlayback();
     const lv = toLevel(cur), size = Math.max(40, Math.min(84, Math.floor(Math.min(560 / cur.cols, (innerHeight - 330) / cur.rows))));
     $('nr').textContent = cur.rows; $('nc').textContent = cur.cols; $('status').className = '';
     try { player.load(lv, { cell: size }); } catch (e) { $('board').innerHTML = ''; }
   }
-  function changed() { dirty = true; draw(); verify(); head(); }
+  function changed() { delete cur.sol; dirty = true; draw(); verify(); head(); }
   function head() {
     if (!cur) return;
     $('lid').value = cur.id || ''; $('lid').placeholder = 'new';
@@ -61,11 +79,14 @@
     $('palette').style.visibility = m === 'edit' ? '' : 'hidden'; $('argRow').hidden = m !== 'edit' || !(tool && tool.arg);
   }
   $('mode').onclick = (e) => { const m = e.target.dataset.m; if (m) { setMode(m); draw(); } };
-  $('undo').onclick = () => player.undo(); $('reset').onclick = () => player.reset();
+  $('undo').onclick = () => { stopPlayback(); player.undo(); };
+  $('reset').onclick = () => { stopPlayback(); player.reset(); };
   $('solve').onclick = () => {
     if (!last || !last.a) return note('There is no solution to play.', true);
-    player.reset(); player.st = LOCK.start(player.L); player.hist = []; player.render(-1);
-    last.a.sol.forEach((mv, t) => setTimeout(() => { if (mode === 'play') player.move(mv); }, 500 * (t + 1)));
+    const moves = last.a.sol;
+    draw();
+    let i = 0;
+    playback = setInterval(() => { if (!player.move(moves[i++]) || i === moves.length) stopPlayback(); }, 500);
   };
   document.querySelector('.sizes').onclick = (e) => {
     const s = e.target.dataset.s; if (!s) return;
@@ -75,7 +96,7 @@
     if (s === 'r-' && rows > 1) { cells.length -= cols; rows--; }
     if (s === 'c+') { if (rows * (cols + 1) > LOCK.MAX_CELLS) return note('A board can have at most ' + LOCK.MAX_CELLS + ' cells.', true); for (let r = rows; r > 0; r--) cells.splice(r * cols, 0, fresh()); cols++; }
     if (s === 'c-' && cols > 1) { for (let r = rows; r > 0; r--) cells.splice(r * cols - 1, 1); cols--; }
-    cur.rows = rows; cur.cols = cols; changed();
+    if (cur.rows !== rows || cur.cols !== cols) { cur.rows = rows; cur.cols = cols; changed(); }
   };
 
   // ---- tools: each button shows what the tool does to one sample cell ----
@@ -102,13 +123,27 @@
   const ask = (lv, matters) => new Promise((ok) => { waiting[++asked] = ok; solver.postMessage({ job: 'verify', n: asked, lv, matters }); });
   solver.onmessage = (e) => { const ok = waiting[e.data.n]; delete waiting[e.data.n]; if (ok) ok(e.data); };
   let latest = 0;
+  function solutionControls() {
+    $('save').disabled = $('saveNew').disabled = !last || !!last.problems.length;
+    $('solve').disabled = !last || !last.a;
+  }
   function verify() {
     const mine = ++latest; last = null; $('verdict').textContent = 'Solving…';
-    ask(toLevel(cur), true).then((v) => { if (mine !== latest) return; last = v; verdict(v); });
+    solutionControls();
+    ask(toLevel(cur), true).then((v) => { if (mine !== latest) return; last = v; verdict(v); solutionControls(); });
   }
   const pct = (a, b) => (100 * a / b).toFixed(0) + '%';
+  const moveCount = (n) => n + (n === 1 ? ' move' : ' moves');
   function verdict(v) {
-    if (v.problems.length) { $('verdict').innerHTML = '<b class="bad">Not usable yet</b><ul>' + v.problems.map((p) => '<li>' + esc(p) + '</li>').join('') + '</ul>'; return; }
+    if (v.problems.length) {
+      $('verdict').innerHTML = '<b class="bad">Not usable yet</b><ul>' + v.problems.map((p) => '<li>' + esc(p) + '</li>').join('') + '</ul>' +
+        (v.capped ? '<p>Switch to Play and solve the board to record a solution and enable saving.</p>' : '');
+      return;
+    }
+    if (v.capped) {
+      $('verdict').innerHTML = '<b class="good">Solution recorded: ' + moveCount(v.a.moves) + '</b><p>The solver reached its search limit. The recorded solution is valid; the fewest moves are unknown.</p>';
+      return;
+    }
     const a = v.a, L = LOCK.parse(toLevel(cur)), opens = new Set(a.sol.filter((m) => m[0] === 'open').map((m) => m[1]));
     const notes = [];
     if (opens.size < L.lockAt.length) notes.push('The shortest solution leaves ' + (L.lockAt.length - opens.size) + ' lock(s) closed.');
@@ -117,6 +152,7 @@
       '<tr><td>Fewest moves</td><td>' + a.moves + '</td></tr><tr><td>Positions</td><td>' + a.total + '</td></tr>' +
       '<tr><td>Still solvable</td><td>' + pct(a.alive, a.total) + '</td></tr><tr><td>Losing moves</td><td>' + pct(a.traps, a.edges) + '</td></tr>' +
       '<tr><td>Score</td><td>' + v.score.toFixed(1) + '</td></tr></table>' +
+      (cur.sol ? '<p class="hint">Solution recorded: ' + moveCount(cur.sol.length) + '. The solver found a shortest solution.</p>' : '') +
       (notes.length ? '<ul>' + notes.map((n) => '<li>' + esc(n) + '</li>').join('') + '</ul>' : '') +
       '<p class="hint">Solution: ' + v.cells.map(([what, i]) => (what === 'open' ? 'open ' : 'flip ') + 'r' + (((i / cur.cols) | 0) + 1) + 'c' + (i % cur.cols + 1)).join(', ') + '</p>';
   }
@@ -139,7 +175,7 @@
     $('verifyAll').disabled = true; results = {}; let bad = 0; const ids = Object.keys(levels);
     for (let k = 0; k < ids.length; k++) {
       const id = ids[k], v = await ask(levels[id], false);
-      const text = v.problems.length ? v.problems.join(' ') : v.a.moves !== levels[id].best ? '"best" says ' + levels[id].best + ', the fewest moves are ' + v.a.moves : '';
+      const text = v.problems.length ? v.problems.join(' ') : v.a.moves !== levels[id].best ? '"best" says ' + levels[id].best + ', but the ' + (v.capped ? 'recorded solution takes ' : 'fewest moves are ') + v.a.moves : '';
       results[id] = { ok: !text, text: text || 'Solvable in ' + v.a.moves + ' moves' }; if (text) bad++;
       note('Verifying ' + (k + 1) + ' / ' + ids.length);
       if (k % 10 === 9) list();
@@ -150,6 +186,7 @@
   // ---- saving ----
   const newId = () => { for (;;) { const id = Math.floor(Math.random() * 36 ** 6).toString(36).padStart(6, '0'); if (!levels[id]) return id; } };
   async function save(asNew) {
+    const revision = latest;
     const id = asNew ? newId() : ($('lid').value.trim() || newId()), place = $('place').value.trim().toUpperCase();
     if (place && !/^[A-Z][0-9]{2}$/.test(place)) return note('A place is a letter and two digits, like A01.', true);
     try {
@@ -160,7 +197,10 @@
       const moved = place && ix.levels[place] && ix.levels[place] !== id ? ix.levels[place] : '';
       if (place) { ix.levels[place] = id; if ($('chapter').value.trim()) ix.chapters[place[0]] = $('chapter').value.trim(); }
       index = (await api('PUT', 'api/index', ix)).index;
-      cur.id = id; dirty = false; delete results[id]; list();
+      if (revision === latest) {
+        cur.id = id; cur.sol = r.level.sol; dirty = false; verdict(last);
+      }
+      delete results[id]; list();
       note('Saved levels/' + id + '.json' + (place ? ' as ' + place : ' as a spare') + (moved ? '; ' + moved + ' is now a spare' : ''));
     } catch (e) { note(e.message, true); }
   }

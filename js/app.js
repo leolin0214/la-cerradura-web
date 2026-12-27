@@ -24,12 +24,12 @@
     say(t) { $('status').className = 'show'; $('status').textContent = t; },
     changed(p) {
       $('undo').disabled = !p.hist.length; $('reset').disabled = !p.hist.length;
-      $('count').textContent = 'Moves ' + p.hist.length + ' · best ' + p.L.best;
-      const won = p.won(), id = idOf(li);
+      $('count').textContent = 'Moves ' + p.hist.length + (p.L.sol ? ' · recorded ' : ' · best ') + p.L.best;
+      const won = p.won(), id = idOf(li), optimal = !p.L.sol && p.hist.length <= p.L.best;
       if (won && !(done[id] <= p.hist.length)) { done[id] = p.hist.length; store.setItem('lock.solved', JSON.stringify(done)); }
-      if (won && p.hist.length <= p.L.best && !perfect[id]) { perfect[id] = 1; store.setItem('lock.perfect', JSON.stringify(perfect)); }
+      if (won && optimal && !perfect[id]) { perfect[id] = 1; store.setItem('lock.perfect', JSON.stringify(perfect)); }
       $('status').className = won ? 'show ok' : '';
-      if (won) $('status').innerHTML = '<strong>' + (p.hist.length <= p.L.best ? 'Perfect.' : 'Solved.') + '</strong> ' + (places[li + 1] ? '<button id="next">Next level</button>' : 'That was the last level.');
+      if (won) $('status').innerHTML = '<strong>' + (optimal ? 'Perfect.' : 'Solved.') + '</strong> ' + (places[li + 1] ? '<button id="next">Next level</button>' : 'That was the last level.');
     },
   });
 

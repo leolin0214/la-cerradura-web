@@ -47,7 +47,9 @@ the levels players see: edit with `--admin`, commit the level files, push to `ma
 ## Levels
 
 - `levels/<id>.json` – one level per file, named by its id (six letters and digits). Fields: `grid`, `mark`,
-  `extra` (only if needed) and `best`, the fewest moves found by the solver.
+  `extra` (only if needed) and `best`, the fewest moves found by the solver. If the search hits its limit,
+  `sol` holds a verified demonstration as `["flip", cell]` or `["open", cell]` moves using zero-based cell
+  indices in row order. In that case, `best` is the demonstrated move count, not a proven minimum.
 - `levels/index.json` – `chapters` (letter → name) and `levels` (place → id, e.g. `"A01": "5ijv97"`).
 
 To reorder levels, edit the places in `index.json`; the level files and ids stay as they are. A level file with no
@@ -61,6 +63,8 @@ In the data `b` and `B` are drawn white, and `w` and `W` black; a solved level h
 - **Solver:** after each change the panel shows whether the board is solvable, the fewest moves, the number of
   positions, the share still solvable, the share of losing moves, and which blocks the level could do without.
 - **Play:** switch to Play to try the board, or let it play the solver's answer.
+- **Search limit:** solve the board yourself in Play mode to record a solution. You can then replay or save
+  the demonstration. Changing the board clears the recording.
 - **Generator:** start from the recipe of any place, change sizes and block amounts, and it loads the best board found.
 - **Save:** writes `levels/<id>.json` and, if a place is given, points that place at it. The level that had the place
   becomes a spare. The server refuses a level that is not solvable.

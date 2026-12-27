@@ -29,7 +29,8 @@ try:
     for s in sols:
         page.evaluate(f"location.hash='#{s['slot']}'"); page.wait_for_selector(f'#board[data-k="{s["slot"]}"]:not(.out)')
         play(s)
-        if 'Perfect' not in page.inner_text('#status'): fails.append(s['slot'])
+        expected = 'Solved.' if s.get('recorded') else 'Perfect.'
+        if expected not in page.inner_text('#status'): fails.append(s['slot'])
     # undo on the second level, and a single tap must not open a lock
     snap = lambda: page.evaluate("[...document.querySelectorAll('#board .cell, #board .padlock')].map(e => e.className.replace(' pop', '').replace(' shake', '')).join('|')")
     page.evaluate("location.hash='#A02'"); page.wait_for_selector('#board[data-k="A02"]:not(.out)'); before = snap()
@@ -39,7 +40,7 @@ try:
     page.click('#undo'); assert snap() == before and page.is_disabled('#undo'), 'undo'
     page.click('.cell.lock'); assert snap() == before, 'single tap'
     page.click('#back'); done = page.locator('#nav button.done').count()
-    assert page.locator('#nav button.perfect').count() == len(sols), 'perfect marks'
+    assert page.locator('#nav button.perfect').count() == sum(not s.get('recorded') for s in sols), 'perfect marks'
     print(len(sols), 'levels played; failures:', fails, '; marked done:', done)
 
     # the editor
@@ -92,6 +93,35 @@ try:
     page.wait_for_function("document.getElementById('note').textContent.startsWith('All')", timeout=120000)
     assert page.locator('#list .res.good').count() == len(sols) and page.locator('#list .res.bad').count() == 0, 'verify all'
     print('editor: paint, checks, resize, play solution, save, place, delete, generate, verify all: ok')
+    page.click('#new')
+    page.click('.sizes button[data-s="r+"]')
+    page.click('.sizes button[data-s="r+"]')
+    tool('black', 5); tool('lock', 5)
+    page.wait_for_function("document.getElementById('verdict').textContent.includes('2,000,000')", timeout=120000)
+    assert page.is_disabled('#save') and 'Switch to Play' in page.inner_text('#verdict')
+    page.click('#mode button[data-m="play"]')
+    page.dblclick('#board .cell[data-i="5"]')
+    page.wait_for_function("document.getElementById('verdict').textContent.includes('Solution recorded: 1 move')", timeout=120000)
+    page.click('#solve'); page.wait_for_selector('#status.ok')
+    page.click('#save'); page.wait_for_function("document.getElementById('note').textContent.startsWith('Saved')", timeout=120000)
+    lid = page.input_value('#lid'); f = root / 'levels' / (lid + '.json')
+    try:
+        saved = json.loads(f.read_text())
+        assert saved['sol'] == [['open', 5]] and saved['best'] == 1
+        for invalid in ([], [['open', 0]], [['flip', -1]], [['bad', 5]], [['open', 5], ['flip', 0]]):
+            response = page.request.put(base + 'editor/api/levels/' + lid, data={**saved, 'sol': invalid})
+            assert response.status == 400 and 'recorded solution is invalid' in response.json()['error']
+            assert json.loads(f.read_text()) == saved
+        page.reload()
+        page.click(f'#list .it[data-id="{lid}"]')
+        page.wait_for_function("document.getElementById('verdict').textContent.includes('Solution recorded')", timeout=120000)
+        page.click('#mode button[data-m="edit"]')
+        tool('black', 0)
+        page.wait_for_function("document.getElementById('verdict').textContent.includes('Switch to Play')", timeout=120000)
+        assert page.is_disabled('#save')
+    finally:
+        page.request.delete(base + 'editor/api/levels/' + lid)
+    print('editor: capped search, demonstrated solution, playback, save, invalid replay rejection, and invalidation: ok')
     print('page errors:', errs)
     b.close()
 finally:

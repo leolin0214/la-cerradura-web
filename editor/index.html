@@ -23,7 +23,7 @@
     <div class="row center">
       <div class="seg" id="mode"><button data-m="edit" class="on">Edit</button><button data-m="play">Play</button></div>
       <span class="sizes">Rows <button data-s="r-">−</button><b id="nr"></b><button data-s="r+">+</button> Columns <button data-s="c-">−</button><b id="nc"></b><button data-s="c+">+</button></span>
-      <span class="playtools" hidden><button id="undo">Undo</button><button id="reset">Reset</button><button id="solve">Play the solution</button></span>
+      <span class="playtools" hidden><button id="undo">Undo</button><button id="reset">Reset</button><button id="solve" disabled>Play the solution</button></span>
     </div>
     <div id="board" class="board"></div>
     <div id="status"></div>
@@ -40,7 +40,7 @@
       <label>Id <input id="lid" size="8" spellcheck="false"></label>
       <label>Place <input id="place" size="4" placeholder="A01" spellcheck="false"></label>
       <label class="wide">Chapter name <input id="chapter"></label>
-      <div class="row"><button id="save">Save</button><button id="saveNew">Save as new</button><button id="del">Delete</button></div>
+      <div class="row"><button id="save" disabled>Save</button><button id="saveNew" disabled>Save as new</button><button id="del">Delete</button></div>
       <p class="hint">A level without a place is kept as a spare. The file is <code>levels/&lt;id&gt;.json</code>; places are in <code>levels/index.json</code>.</p>
     </section>
     <section>

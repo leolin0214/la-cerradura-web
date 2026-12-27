@@ -83,7 +83,7 @@
       const L = p.L, i = what === 'open' ? L.lockAt[x] : x;
       const ns = what === 'open' ? LOCK.open(L, p.st, x) : LOCK.canFlip(L, p.st, x, LOCK.held(L, p.st)) ? LOCK.flip(L, p.st, x) : null;
       if (!ns) return false;
-      p.hist.push([p.st, i]); p.st = ns; p.render(i); return true;
+      p.hist.push([p.st, i, [what, i]]); p.st = ns; p.render(i); return true;
     };
     p.tap = function (i) {
       const L = p.L;

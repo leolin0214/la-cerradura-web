@@ -23,9 +23,11 @@ async function api(req, res, parts) {
   }
   if (parts[0] === 'levels' && parts[1] && req.method === 'PUT') {
     if (!store.ID.test(parts[1])) throw new Error('A level id is 4 to 16 lower-case letters and digits.');
-    const lv = LOCK.plain(await body(req)), v = LOCK.verify(lv);
+    const input = await body(req), v = LOCK.verify(input || {});
     if (v.problems.length) throw new Error(v.problems.join(' '));
+    const lv = LOCK.plain(input);
     lv.best = v.a.moves;
+    if (!v.capped) delete lv.sol;
     store.write(parts[1], lv);
     return send(res, 200, { id: parts[1], level: lv });
   }
