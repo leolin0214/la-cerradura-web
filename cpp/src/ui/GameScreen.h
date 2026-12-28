@@ -80,6 +80,7 @@ private:
     std::vector<IconButton> buttons_;
     float width_ = 1280, height_ = 800;     // the window, as of the last frame
     float boardX_ = 0, boardY_ = 0;
+    Rect rulesBox_;                         // the rules box, when open
     Rect nextButton_;                       // the "Next level" button, when shown
     float titleX_ = 0;                      // center of the level's name in the top bar
     float mouseX_ = -1, mouseY_ = -1;

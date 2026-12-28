@@ -1,5 +1,7 @@
 #include "core/Json.h"
 
+#include "core/Files.h"
+
 #include <cstdlib>
 #include <fstream>
 #include <sstream>
@@ -89,7 +91,7 @@ private:
 Json Json::parse(const std::string& text) { return JsonReader(text).document(); }
 
 Json Json::parseFile(const std::string& path) {
-    std::ifstream in(path, std::ios::binary);
+    std::ifstream in(filePath(path), std::ios::binary);
     if (!in) throw std::runtime_error(path + " is missing");
     std::stringstream buf; buf << in.rdbuf();
     try { return parse(buf.str()); } catch (const std::exception& e) { throw std::runtime_error(path + ": " + e.what()); }

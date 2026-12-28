@@ -28,7 +28,8 @@ the folder that holds `levels/` (only needed when the program is moved out of th
 `--progress <file>` says where solved levels are kept.
 
 `cmake --install cpp/build --prefix <folder>` makes a folder with the program, the levels and the fonts that
-can be copied anywhere.
+can be copied anywhere (if the game was built against an installed SDL2 instead of the downloaded one, the
+other machine needs SDL2 too).
 
 To check the rules: `ctest --test-dir cpp/build` (add `-C Release` with Visual Studio). It searches every level
 for its shortest solution and compares the length with the `best` in the level file, which the web game's

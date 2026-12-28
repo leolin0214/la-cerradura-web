@@ -74,6 +74,11 @@ void GameScreen::loadNow(double now) {
         boardFade_.snap(0);
         boardFade_.go(1, now, 0, 0.2);
     } catch (const std::exception& e) {
+        // Nothing to play: take the previous level off the board, so its moves cannot count for this one.
+        board_.clear();
+        rulesOpen_ = false;
+        count_.clear();
+        boardX_ = 0; boardY_ = (height_ - 104) / 2;
         status_ = e.what(); statusWon_ = false;
         statusShown_.go(1, now, 0, 0.3);
     }
@@ -128,6 +133,7 @@ void GameScreen::keyPressed(Key key, double now) {
 void GameScreen::clicked(float x, float y, double now) {
     now_ = now;
     for (const IconButton& b : buttons_) if (b.contains(x, y)) { if (!b.disabled) press(b.id, now); return; }
+    if (rulesBox_.contains(x, y)) return;   // the rules box lies over the board; a click on it is not a move
     if (statusWon_ && hasNext() && board_.won() && nextButton_.contains(x, y)) { navigator_.openLevel(index_ + 1); return; }
     if (pending_) return;
     const int cell = board_.cellAt(x, y, boardX_, boardY_);
@@ -136,6 +142,7 @@ void GameScreen::clicked(float x, float y, double now) {
 
 bool GameScreen::clickableAt(float x, float y) const {
     for (const IconButton& b : buttons_) if (b.contains(x, y)) return !b.disabled;
+    if (rulesBox_.contains(x, y)) return false;
     if (statusWon_ && hasNext() && board_.won() && nextButton_.contains(x, y)) return true;
     const int cell = board_.cellAt(x, y, boardX_, boardY_);
     return cell >= 0 && board_.loaded() && (board_.level().isCell(cell));
@@ -180,13 +187,13 @@ void GameScreen::draw(Canvas& canvas, double now) {
     canvas.setOpacity(1);
     drawTopBar(canvas);
 
-    const int hover = pending_ ? -1 : board_.cellAt(mouseX_, mouseY_, boardX_, boardY_);
+    const int hover = pending_ || rulesBox_.contains(mouseX_, mouseY_) ? -1 : board_.cellAt(mouseX_, mouseY_, boardX_, boardY_);
     board_.setHover(hover);
     const float shown = boardFade_.value(now);
     board_.draw(canvas, boardX_, boardY_, now, shown, 0.96f + 0.04f * shown);
 
     drawStatus(canvas, now);
-    if (board_.loaded()) {
+    if (board_.loaded() && !count_.empty()) {
         const float y = boardY_ + board_.height() + 14 + 44 + fonts_.light.lineHeight(12) / 2;
         fonts_.light.drawCentered(canvas, count_, width_ / 2, y, 12, Theme::dim);
     }
@@ -240,6 +247,7 @@ void GameScreen::drawStatus(Canvas& canvas, double now) {
 
 // The rules box: a white card at the top right listing the rules that apply to this level.
 void GameScreen::drawRules(Canvas& canvas, double now) {
+    rulesBox_ = {};
     if (!rulesOpen_ || rules_.empty()) return;
     canvas.setOpacity(rulesShown_.value(now));
     const float size = 13.5f, lineHeight = size * 1.5f, border = 3, padX = 18, padY = 14, indent = 18, itemGap = 4;
@@ -249,6 +257,7 @@ void GameScreen::drawRules(Canvas& canvas, double now) {
     float h = 2 * border + 2 * padY + itemGap * (float(rules_.size()) + 1);
     for (const std::string& rule : rules_) { items.push_back(fonts_.light.wrap(rule, size, textWidth)); h += lineHeight * float(items.back().size()); }
 
+    rulesBox_ = { x, y, w, h };
     canvas.dropShadow(x, y, w, h, 6, 6, 20, Color::hex(0x000000, 0.12f));
     canvas.fillRoundRect(x, y, w, h, 6, Theme::whiteBorder);
     canvas.fillRoundRect(x + border, y + border, w - 2 * border, h - 2 * border, 3, Theme::background);

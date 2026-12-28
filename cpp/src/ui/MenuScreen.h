@@ -36,7 +36,7 @@ private:
     Navigator& navigator_;
     std::string problem_;
 
-    struct Row { char letter; float y; float nameX; };
+    struct Row { char letter; float y; float nameX; float bottom; };   // bottom: where its last line of buttons ends
     std::vector<Row> rows_;
     std::vector<Button> buttons_;
     float left_ = 0, contentHeight_ = 0, viewHeight_ = 0, scroll_ = 0;

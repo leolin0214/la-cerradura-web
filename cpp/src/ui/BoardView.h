@@ -47,6 +47,8 @@ public:
     // Shows a level from its start. cellSize is the width of one cell in CSS pixels. With enter = true the
     // tiles arrive one diagonal after another.
     void load(const Level& level, float cellSize, double now, bool enter);
+    // Takes the level off the board (nothing is drawn or playable until the next load).
+    void clear() { levels_.clear(); cells_.clear(); history_.clear(); hover_ = -1; }
     bool loaded() const { return !levels_.empty(); }
     const Level& level() const { return levels_.back(); }
     int moves() const { return int(history_.size()); }

@@ -5,6 +5,8 @@
 #include <iterator>
 #include <stdexcept>
 
+#include "core/Files.h"
+
 #define STB_TRUETYPE_IMPLEMENTATION
 #include "stb_truetype.h"
 
@@ -37,7 +39,7 @@ struct Font::Impl {
 };
 
 Font::Font(const std::string& path) : impl_(new Impl) {
-    std::ifstream in(path, std::ios::binary);
+    std::ifstream in(filePath(path), std::ios::binary);
     if (!in) throw std::runtime_error("The font file " + path + " is missing.");
     impl_->file.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
     if (impl_->file.empty() || !stbtt_InitFont(&impl_->info, impl_->file.data(), 0)) throw std::runtime_error("The font file " + path + " cannot be read.");

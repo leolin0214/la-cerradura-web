@@ -2,6 +2,7 @@
 
 #include <fstream>
 
+#include "core/Files.h"
 #include "core/Json.h"
 
 namespace lc {
@@ -27,7 +28,11 @@ void Progress::record(const std::string& id, int moves, int best) {
 
 void Progress::save() const {
     if (path_.empty()) return;
-    std::ofstream out(path_, std::ios::binary | std::ios::trunc);
+    // Write a new file beside the old one and swap it in only once it is complete, so a failed write (a full
+    // disk, say) never destroys the progress already saved.
+    const std::string fresh = path_ + ".new";
+    {
+    std::ofstream out(filePath(fresh), std::ios::binary | std::ios::trunc);
     if (!out) return;
     out << "{\n  \"solved\": {";
     const char* sep = "";
@@ -36,6 +41,11 @@ void Progress::save() const {
     sep = "";
     for (const auto& id : perfect_) { out << sep << "\n    " << Json::quote(id) << ": 1"; sep = ","; }
     out << "\n  }\n}\n";
+    out.flush();
+    if (!out) return;
+    }
+    std::error_code failed;
+    std::filesystem::rename(filePath(fresh), filePath(path_), failed);
 }
 
 }  // namespace lc

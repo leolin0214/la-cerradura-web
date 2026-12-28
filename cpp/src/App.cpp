@@ -4,13 +4,14 @@
 #include <stdexcept>
 #include <vector>
 
+#include "core/Files.h"
 #include "ui/Theme.h"
 
 namespace lc {
 
 namespace {
 
-bool fileExists(const std::string& path) { return std::ifstream(path).good(); }
+bool fileExists(const std::string& path) { return std::ifstream(filePath(path)).good(); }
 
 // The folder the program file is in, with a trailing slash.
 std::string programFolder() {

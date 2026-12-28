@@ -26,14 +26,18 @@ void MenuScreen::layout(float width, float height) {
             const char letter = store_->chapterOf(k);
             if (rows_.empty() || rows_.back().letter != letter) {
                 if (!rows_.empty()) y += BUTTON + ROW_GAP;
-                rows_.push_back({ letter, y, 0 });
+                rows_.push_back({ letter, y, 0, y + BUTTON });
             }
-            // Buttons follow the chapter letter, left to right.
-            int inRow = 0;
-            for (const Button& b : buttons_) if (store_->chapterOf(b.level) == letter) inRow++;
-            const float x = left_ + LETTER_WIDTH + COLUMN_GAP + inRow * (BUTTON + BUTTON_GAP);
+            // Buttons follow the chapter letter, left to right; in a narrow window they wrap onto further lines.
+            const float first = left_ + LETTER_WIDTH + COLUMN_GAP, right = left_ + navWidth - 44;
+            float x = first;
+            if (!buttons_.empty() && store_->chapterOf(buttons_.back().level) == letter) {
+                x = buttons_.back().x + BUTTON + BUTTON_GAP;
+                if (x + BUTTON > right && x > first) { x = first; y += BUTTON + BUTTON_GAP; }
+            }
             buttons_.push_back({ k, x, y });
-            rows_.back().nameX = x + BUTTON + COLUMN_GAP;
+            rows_.back().nameX = std::max(rows_.back().nameX, x + BUTTON + COLUMN_GAP);
+            rows_.back().bottom = y + BUTTON;
         }
     }
     contentHeight_ = y + BUTTON + 40;
@@ -72,9 +76,11 @@ void MenuScreen::draw(Canvas& canvas, double) {
 
     // One row per chapter: its letter, its levels, its name.
     for (const Row& row : rows_) {
-        const float cy = row.y + BUTTON / 2 - scroll_;
+        const float cy = (row.y + row.bottom) / 2 - scroll_;   // centered on the chapter's lines of buttons
         fonts_.regular.drawCentered(canvas, std::string(1, row.letter), left_ + LETTER_WIDTH / 2, cy, 26, Theme::text);
-        fonts_.light.drawLeft(canvas, store_->chapterName(row.letter), row.nameX, cy, 13, Theme::dim);
+        // The chapter's name goes to the right of the buttons, if the window leaves room for it.
+        const std::string name = store_->chapterName(row.letter);
+        if (row.nameX + fonts_.light.measure(name, 13) <= canvas.width() - 8) fonts_.light.drawLeft(canvas, name, row.nameX, cy, 13, Theme::dim);
     }
 
     const int hover = levelAt(mouseX_, mouseY_);
