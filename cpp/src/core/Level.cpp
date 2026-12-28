@@ -189,7 +189,7 @@ Group Level::group(uint32_t color, int k) const {
 
     vector<int> q({s});
     uint32_t vis = 1ull << s;
-    Group g = {1ull << s, 1};
+    Group g = {1u << s, 1};
 
     for (int h=0; h<q.size(); h++) {
         int v = q[h];
