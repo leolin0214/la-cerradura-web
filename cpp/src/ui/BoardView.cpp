@@ -2,12 +2,15 @@
 
 #include <algorithm>
 #include <cmath>
+#include <queue>
 
 #include "core/Block.h"
 #include "ui/Theme.h"
 #include "ui/TilePaint.h"
 
 namespace lc {
+
+using namespace std;
 
 void BoardView::load(const Level& level, float cellSize, double now, bool enter) {
     levels_.clear();
@@ -22,20 +25,35 @@ void BoardView::load(const Level& level, float cellSize, double now, bool enter)
     refresh(NO_RIPPLE, now, true);
 }
 
-std::vector<float> BoardView::distances(int from) const {
+vector<float> BoardView::distances(int from) const {
+
+    // 手搓 BFS
+
     const Level& L = level();
-    std::vector<float> d(size_t(L.n), 0.f);
-    if (from == NO_RIPPLE) return d;
-    if (from == SWEEP) {   // reset: sweep from the top-left corner
-        for (int i = 0; i < L.n; i++) d[i] = (i / L.cols + i % L.cols) * 0.6f;
-        return d;
+    int n = L.n, r = L.rows, c = L.cols;
+
+    vector<float> dis(n, 0);
+
+    if (from == NO_RIPPLE) return dis;
+    if (from == SWEEP) {
+        for (int i=0; i<n; i++) dis[i] = (i/c + i%c) * 0.6;
+        return dis;
     }
-    std::fill(d.begin(), d.end(), -1.f);
-    d[from] = 0;
-    std::vector<int> queue{ from };
-    for (size_t h = 0; h < queue.size(); h++) for (int j : L.nb[queue[h]]) if (d[j] < 0) { d[j] = d[queue[h]] + 1; queue.push_back(j); }
-    for (float& v : d) v = std::max(v, 0.f);
-    return d;
+
+    dis.assign(n, -1);
+    dis[from] = 0;
+    
+    queue<int> q({from});
+    while (q.size()) {
+        int u = q.front(); q.pop();
+        for (int j: L.nb[u]) {
+            if (dis[j] < 0) {
+                dis[j] = dis[u] + 1; q.push(j);
+            }
+        }
+    }
+    for (auto &v : dis) v = max(v, (float)0);
+    return dis;
 }
 
 void BoardView::refresh(int from, double now, bool snap) {

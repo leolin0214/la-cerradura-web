@@ -36,7 +36,9 @@ public:
     }
 
 private:
-    static bool isCrack(char k) { return k == 'x' || k == 'y'; }
+    static bool isCrack(char k) {
+        return k == 'x' || k == 'y';
+    }
 };
 
 std::unique_ptr<Block> makeCrackBlock() { return std::make_unique<CrackBlock>(); }
