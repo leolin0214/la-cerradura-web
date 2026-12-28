@@ -10,7 +10,9 @@
 
 namespace lc {
 
-using namespace std;
+using std::max;
+using std::queue;
+using std::vector;
 
 void BoardView::load(const Level& level, float cellSize, double now, bool enter) {
     levels_.clear();

@@ -5,7 +5,10 @@
 
 namespace lc {
 
-using namespace std;
+using std::find;
+using std::make_unique;
+using std::string;
+using std::unique_ptr;
 
 class WallBlock : public Block {
 public:

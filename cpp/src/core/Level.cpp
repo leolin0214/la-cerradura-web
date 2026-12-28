@@ -7,7 +7,12 @@
 
 namespace lc {
 
-using namespace std;
+using std::nullopt;
+using std::optional;
+using std::set;
+using std::string;
+using std::to_string;
+using std::vector;
 
 string Level::gridChars() {
     string s = "bw";

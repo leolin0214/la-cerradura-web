@@ -6,7 +6,13 @@
 
 namespace lc {
 
-using namespace std;
+using std::exception;
+using std::move;
+using std::runtime_error;
+using std::stoi;
+using std::string;
+using std::to_string;
+using std::vector;
 
 namespace {
 

@@ -8,7 +8,10 @@
 
 namespace lc {
 
-using namespace std;
+using std::make_unique;
+using std::min;
+using std::string;
+using std::unique_ptr;
 
 class ShadeBlock : public Block {
 public:
