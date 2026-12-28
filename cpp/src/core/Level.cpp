@@ -70,7 +70,7 @@ Level::Level(const LevelData &data) {
         if (c < cols-1) nb[i].push_back(i + 1);
     }
 
-    cell = (1ull<<n) - 1;
+    cell = (1u<<n) - 1;
     flipCol.resize(n);
     for (int i=0; i<n; i++) flipCol[i] = 1u<<i;
     flipMeta = vector<uint32_t>(n, 0);
@@ -176,9 +176,9 @@ vector<string> Level::check(const LevelData &lv) {
 Position Level::start() const {
     Position p;
     for (int i=0; i<n; i++) {
-        if (isWhite(kind[i])) p.col |= 1ull << i;
+        if (isWhite(kind[i])) p.col |= 1u << i;
     }
-    p.meta = ((1ull << lockAt.size()) - 1) | meta0;
+    p.meta = ((1u << lockAt.size()) - 1) | meta0;
     return p;
 }
 
@@ -188,7 +188,7 @@ Group Level::group(uint32_t color, int k) const {
     uint32_t c = (color >> s) & 1;
 
     vector<int> q({s});
-    uint32_t vis = 1ull << s;
+    uint32_t vis = 1u << s;
     Group g = {1u << s, 1};
 
     for (int h=0; h<q.size(); h++) {
@@ -250,7 +250,7 @@ optional<Position> Level::open(const Position &p, int k) const {
     if (blocked(p, k, g).size()) return nullopt;
 
     uint32_t mask = g.mask;
-    uint32_t meta = p.meta & ~(1ull<<k);
+    uint32_t meta = p.meta & ~(1u<<k);
     for (auto &b: allBlocks()) mask = b->spread(*this, p.col, k, mask);
     for (auto &b: allBlocks()) meta = b->after(*this, p.meta, k, meta);
 
