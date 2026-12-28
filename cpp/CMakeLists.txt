@@ -98,3 +98,8 @@ enable_testing()
 add_executable(lc_rules_test tests/rules_test.cpp)
 target_link_libraries(lc_rules_test PRIVATE lc_game)
 add_test(NAME rules COMMAND lc_rules_test ${LC_REPO_ROOT})
+
+# Small in-memory boards isolate rule failures from changes to the campaign.
+add_executable(lc_blocks_test tests/blocks_test.cpp)
+target_link_libraries(lc_blocks_test PRIVATE lc_game)
+add_test(NAME blocks COMMAND lc_blocks_test)

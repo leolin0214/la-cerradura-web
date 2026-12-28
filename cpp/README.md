@@ -31,9 +31,19 @@ the folder that holds `levels/` (only needed when the program is moved out of th
 can be copied anywhere (if the game was built against an installed SDL2 instead of the downloaded one, the
 other machine needs SDL2 too).
 
-To check the rules: `ctest --test-dir cpp/build` (add `-C Release` with Visual Studio). It searches every level
-for its shortest solution and compares the length with the `best` in the level file, which the web game's
-solver wrote.
+Run both rule checks from the repository root after building.
+
+```
+ctest --test-dir cpp/build -C Release --output-on-failure
+```
+
+- `rules` compares each level's shortest solution with the `best` value saved by the web solver.
+- `blocks` checks symbol lookup and copying, pinned cells, bridges and counting locks on in-memory boards.
+  Run just this suite with `ctest --test-dir cpp/build -C Release -R blocks --output-on-failure`.
+
+Keep `src/blocks/SymbolBlock.h` with `PinBlock.cpp`, `BridgeBlock.cpp` and `CountBlock.cpp` when merging.
+The factories and `allBlocks()` registration stay unchanged. Symbol order determines the count values
+and the black/white order of the pin pair.
 
 ## Playing
 
