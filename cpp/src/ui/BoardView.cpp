@@ -188,6 +188,7 @@ void BoardView::drawCell(Canvas& canvas, int i, float x, float y, float size, do
         Theme::blackInk.mix(Theme::whiteInk, white),
         Theme::blackCrack.mix(Theme::whiteCrack, white),
         Theme::dim,
+        white,
         a.pin.value(now), a.crack.value(now),
     };
     const float u = paint.tileUnit, tx = paint.tileOrigin.x, ty = paint.tileOrigin.y;

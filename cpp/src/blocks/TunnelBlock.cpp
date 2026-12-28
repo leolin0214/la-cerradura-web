@@ -41,7 +41,9 @@ public:
     void paintDeco(const TilePaint& t) const override {
         if (!is(t.level, t.cell)) return;
         t.canvas.beginShape();
-        t.decoCircle(50, 50, 15);
+        // In the web game the disc has an outline 6 wide on a white tile and none on a black one, so it is
+        // 3 larger there.
+        t.decoCircle(50, 50, 15 + 3 * t.whiteAmount);
         t.canvas.fillShape(t.ink);
         t.canvas.beginShape();
         if (t.level.extras[t.cell] == 'P') {

@@ -31,6 +31,8 @@ struct TilePaint {
     Color crackInk;           // the dashed square of a cracked cell
     Color dim;                // the grey of a bridge ring
 
+    // How white the tile is right now: 0 black, 1 white, in between while it flips.
+    float whiteAmount;
     // How strongly each mark shows, 0 (hidden) to 1; these glide too.
     float pinAmount;          // stripes of a pinned cell
     float crackAmount;        // dashed square of a cracked cell
