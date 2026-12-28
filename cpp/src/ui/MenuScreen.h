@@ -36,7 +36,8 @@ private:
     Navigator& navigator_;
     std::string problem_;
 
-    struct Row { char letter; float y; float nameX; float bottom; };   // bottom: where its last line of buttons ends
+    struct Row { char letter; float y; float nameX; float bottom; };   // y, bottom: where the chapter starts and ends
+    bool narrow_ = false;   // the window is narrow: chapter names go above the buttons
     std::vector<Row> rows_;
     std::vector<Button> buttons_;
     float left_ = 0, contentHeight_ = 0, viewHeight_ = 0, scroll_ = 0;

@@ -20,20 +20,24 @@ void MenuScreen::layout(float width, float height) {
     // The list is at most 880 wide, centered, with 22 of padding on each side.
     const float navWidth = std::min(880.f, width);
     left_ = (width - navWidth) / 2 + 22;
+    // In a window 560 wide or less the web game drops the chapter letters and writes each chapter's name
+    // above its buttons instead of beside them.
+    narrow_ = width <= 560;
+    const float nameHeight = narrow_ ? fonts_.light.lineHeight(13) + 6 : 0;
+    const float first = narrow_ ? left_ : left_ + LETTER_WIDTH + COLUMN_GAP, right = left_ + navWidth - 44;
     float y = TOP_BAR + 10;
     if (store_) {
         for (int k = 0; k < store_->count(); k++) {
             const char letter = store_->chapterOf(k);
+            float x = first;
             if (rows_.empty() || rows_.back().letter != letter) {
                 if (!rows_.empty()) y += BUTTON + ROW_GAP;
-                rows_.push_back({ letter, y, 0, y + BUTTON });
-            }
-            // Buttons follow the chapter letter, left to right; in a narrow window they wrap onto further lines.
-            const float first = left_ + LETTER_WIDTH + COLUMN_GAP, right = left_ + navWidth - 44;
-            float x = first;
-            if (!buttons_.empty() && store_->chapterOf(buttons_.back().level) == letter) {
+                rows_.push_back({ letter, y, 0, y });
+                y += nameHeight;
+            } else {
+                // Buttons go left to right; when the window is too narrow they wrap onto further lines.
                 x = buttons_.back().x + BUTTON + BUTTON_GAP;
-                if (x + BUTTON > right && x > first) { x = first; y += BUTTON + BUTTON_GAP; }
+                if (x + BUTTON > right) { x = first; y += BUTTON + BUTTON_GAP; }
             }
             buttons_.push_back({ k, x, y });
             rows_.back().nameX = std::max(rows_.back().nameX, x + BUTTON + COLUMN_GAP);
@@ -76,10 +80,14 @@ void MenuScreen::draw(Canvas& canvas, double) {
 
     // One row per chapter: its letter, its levels, its name.
     for (const Row& row : rows_) {
+        const std::string name = store_->chapterName(row.letter);
+        if (narrow_) {
+            fonts_.light.drawLeft(canvas, name, left_, row.y + fonts_.light.lineHeight(13) / 2 - scroll_, 13, Theme::dim);
+            continue;
+        }
         const float cy = (row.y + row.bottom) / 2 - scroll_;   // centered on the chapter's lines of buttons
         fonts_.regular.drawCentered(canvas, std::string(1, row.letter), left_ + LETTER_WIDTH / 2, cy, 26, Theme::text);
         // The chapter's name goes to the right of the buttons, if the window leaves room for it.
-        const std::string name = store_->chapterName(row.letter);
         if (row.nameX + fonts_.light.measure(name, 13) <= canvas.width() - 8) fonts_.light.drawLeft(canvas, name, row.nameX, cy, 13, Theme::dim);
     }
 
