@@ -1,5 +1,5 @@
 // Draws a level and plays it. Used by the game (js/app.js) and by the editor (js/editor.js).
-//   const p = LOCK.player(boardElement, { say(text), shake, changed(player) })
+//   const p = LOCK.player(boardElement, { say(text), shake, moved(opened, player), changed(player) })
 //   p.load(level, { enter, cell })   p.tap(cell)   p.move(['flip', cell] | ['open', lock])   p.undo()   p.reset()
 // The core draws the tile, the held bar and the padlock; everything else comes from the blocks' draw parts
 // (a block may give its locks their own padlock icon with `pad`).
@@ -13,8 +13,8 @@
   LOCK.icon = (d) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
   // the rules that apply to a level, as sentences
   LOCK.rulesFor = (L) => ['Make every cell white. Tap a cell to flip it between black and white.',
-    'A lock holds its group: every cell of its own color that is joined to it. Held cells carry a diagonal bar and cannot be flipped.',
-    'Double-tap a lock to open it: its whole group flips color and the lock is gone for good. A cell that joins a group is held too, so groups only grow.',
+    "A lock holds its connected group: The lock's cell and all same-colored cells connected to its sides can't be flipped by tapping.",
+    'Double-tap a lock to open it: its whole connected group flips color and the lock is gone for good.',
     ...LOCK.blocks.filter((b) => b.rule && b.has(L)).map((b) => b.rule)];
 
   LOCK.player = function (board, on = {}) {
@@ -83,7 +83,7 @@
       const L = p.L, i = what === 'open' ? L.lockAt[x] : x;
       const ns = what === 'open' ? LOCK.open(L, p.st, x) : LOCK.canFlip(L, p.st, x, LOCK.held(L, p.st)) ? LOCK.flip(L, p.st, x) : null;
       if (!ns) return false;
-      p.hist.push([p.st, i]); p.st = ns; p.render(i); return true;
+      p.hist.push([p.st, i]); p.st = ns; if (on.moved) on.moved(what === 'open', p); p.render(i); return true;
     };
     p.tap = function (i) {
       const L = p.L;

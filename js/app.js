@@ -22,6 +22,7 @@
   const player = LOCK.player($('board'), {
     tap(i) { if (!busy) player.tap(i); },
     say(t) { $('status').className = 'show'; $('status').textContent = t; },
+    moved(opened, p) { LOCK.sound.play(opened ? 'unlock' : 'toggle'); if (p.won()) LOCK.sound.play('complete'); },
     changed(p) {
       $('undo').disabled = !p.hist.length; $('reset').disabled = !p.hist.length;
       $('count').textContent = 'Moves ' + p.hist.length + ' · best ' + p.L.best;
