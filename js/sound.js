@@ -17,7 +17,7 @@
   function play(name) {
     if (!Ctx) return;
     if (!ctx) start();
-    if (ctx.state === 'suspended') ctx.resume();
+    if (ctx.state !== 'running') ctx.resume().catch(() => {});   // 'suspended', or 'interrupted' on iOS after a call or a switch of app
     const buffer = buffers[name];
     if (!buffer) { if (ready[name]) { ready[name].then(() => buffers[name] && play(name)); ready[name] = null; } return; }   // the first sounds wait for their file
     const old = playing[name], now = ctx.currentTime;
