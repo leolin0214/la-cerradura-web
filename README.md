@@ -83,6 +83,8 @@ list in `js/load.js`; the game, solver, verifier, generator and editor pick it u
 - `js/gen.js` – the generator and the recipes of the 100 places
 - `js/view.js` – draws and plays a level (used by the game and the editor)
 - `js/app.js`, `index.html`, `style.css` – the game
+- `js/sound.js`, `sounds/*.wav` – the game's sounds: `toggle.wav` (a cell flips), `unlock.wav` (a lock opens),
+  `complete.wav` (the level is solved); replace a file to change a sound
 - `editor/` – the level editor (`index.html`, `editor.js`, `editor.css`, `worker.js`); not part of the published game
 - `tools/server.js` – local server (`--admin` adds the editor); `tools/store.js` – reads and writes the level files
 - `tools/publish.js` – copies the game files into `dist/`

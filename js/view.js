@@ -1,5 +1,5 @@
 // Draws a level and plays it. Used by the game (js/app.js) and by the editor (js/editor.js).
-//   const p = LOCK.player(boardElement, { say(text), shake, changed(player) })
+//   const p = LOCK.player(boardElement, { say(text), shake, moved(opened, player), changed(player) })
 //   p.load(level, { enter, cell })   p.tap(cell)   p.move(['flip', cell] | ['open', lock])   p.undo()   p.reset()
 // The core draws the tile, the held bar and the padlock; everything else comes from the blocks' draw parts
 // (a block may give its locks their own padlock icon with `pad`).
@@ -83,7 +83,7 @@
       const L = p.L, i = what === 'open' ? L.lockAt[x] : x;
       const ns = what === 'open' ? LOCK.open(L, p.st, x) : LOCK.canFlip(L, p.st, x, LOCK.held(L, p.st)) ? LOCK.flip(L, p.st, x) : null;
       if (!ns) return false;
-      p.hist.push([p.st, i]); p.st = ns; p.render(i); return true;
+      p.hist.push([p.st, i]); p.st = ns; if (on.moved) on.moved(what === 'open', p); p.render(i); return true;
     };
     p.tap = function (i) {
       const L = p.L;

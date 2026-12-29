@@ -11,8 +11,8 @@ const LOCK = require('../js/load.js'), store = require('./store.js');
 const args = process.argv.slice(2), admin = args.includes('--admin');
 const root = path.join(__dirname, '..'), port = +args.find((a) => /^\d+$/.test(a)) || +process.env.PORT || 8080;
 // what may be read: the game's files, and the editor's with --admin
-const open = (url) => /^\/(index\.html|style\.css|js\/[\w/-]+\.js|levels\/[\w-]+\.json)$/.test(url) || (admin && /^\/editor\/[\w-]+\.(html|js|css)$/.test(url));
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png' };
+const open = (url) => /^\/(index\.html|style\.css|js\/[\w/-]+\.js|levels\/[\w-]+\.json|sounds\/[\w-]+\.wav)$/.test(url) || (admin && /^\/editor\/[\w-]+\.(html|js|css)$/.test(url));
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.wav': 'audio/wav' };
 const send = (res, code, body, type) => { res.writeHead(code, { 'Content-Type': type || 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body)); };
 const body = (req) => new Promise((ok, fail) => { let s = ''; req.on('data', (d) => { s += d; if (s.length > 1e6) fail(new Error('too large')); }); req.on('end', () => { try { ok(JSON.parse(s)); } catch (e) { fail(new Error('not JSON')); } }); });
 
