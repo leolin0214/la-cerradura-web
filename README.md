@@ -5,9 +5,9 @@ A grid puzzle in 100 levels. Start it with `node tools/server.js` (see Run below
 ## Rules
 
 - Make every cell white. Tap a cell to flip it between black and white. There is no move limit.
-- A lock holds its group: every cell of its own color that is joined to it. Held cells cannot be flipped.
-- Double-tap a lock to open it: its whole group flips color and the lock is gone for good.
-- A cell that joins a group is held too, so groups only grow.
+- A lock holds its connected group: the lock's cell and all same-colored cells connected to its sides can't be
+  flipped by tapping.
+- Double-tap a lock to open it: its whole connected group flips color and the lock is gone for good.
 
 ## Blocks
 
